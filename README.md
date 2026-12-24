@@ -1,0 +1,9 @@
+# Semester Runway
+
+Shows a student the chance their money runs out before the semester ends, when it could happen and what would help most.
+
+Rebuild in progress for Cosmo Hacks 2026. The first working version is in `reference/prototype.html`.
+
+## AI use
+
+Claude (Anthropic) suggested the idea and wrote the prototype, the simulation and its tests. Tony Osaze Praise, a Statistics student at the University of Lagos, leads the project.
