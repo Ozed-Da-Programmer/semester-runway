@@ -1,0 +1,8 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+main { max-width: 40rem; margin: 0 auto; padding: calc(var(--space) * 2) var(--space); }
+h1 { font-size: 1.25rem; }
+label { display: grid; gap: calc(var(--space) / 4); max-width: 20rem; }
+select { font: inherit; color: inherit; padding: 0.6rem; min-height: 2.75rem; }
+.answer { font-size: var(--text-lg); font-weight: 700; line-height: 1.2; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }

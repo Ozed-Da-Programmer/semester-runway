@@ -1,0 +1,8 @@
+/* Placeholder tokens. Replaced once a visual direction is chosen. */
+:root {
+  --ground: #fff;
+  --ink: #1b2a49;
+  --focus: #1f4fd1;
+  --space: 1rem;
+  --text-lg: clamp(1.5rem, 5vw, 2.25rem);
+}
