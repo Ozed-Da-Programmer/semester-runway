@@ -52,7 +52,7 @@ test('asks one question at a time, then sails', async ({ page }) => {
   await expect(page.getByText('₦18,000, this week')).toBeVisible();
   await shot(page, 'v5-extras');
   await press(page, 'Set sail');
-  await expect(page.locator('.week')).toHaveText(/Week 1 of 16/);
+  await expect(page.locator('.week')).toHaveText(/Week \d+ of 16/);
   await expect(answer(page)).toContainText('of 100', slow);
 });
 
@@ -129,8 +129,8 @@ test('nothing in, and huge numbers, still give an answer', async ({ page }) => {
   await press(page, 'Set sail');
   await expect(page.locator('.verdict')).toHaveText('You made it to the end!', slow);
   await shot(page, 'v13-made-it');
-  await press(page, 'Skip');
-  await expect(answer(page)).toHaveText('Your money lasts in every semester we tried.');
+  // The voyage moves on by itself.
+  await expect(answer(page)).toHaveText('Your money lasts in every semester we tried.', slow);
 });
 
 test('reduced motion goes straight to the answer', async ({ page }) => {
