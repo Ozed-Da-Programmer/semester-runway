@@ -132,6 +132,13 @@ details .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin
 .switch input::before { content: ''; display: block; width: 28px; height: 28px; border-radius: 50%; background: #fff; transition: translate 0.18s; }
 .switch input:checked { background: #0a8f62; }
 .switch input:checked::before { translate: 26px; }
+.share { width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 26px; color: var(--ink); overflow: auto; }
+.share::backdrop { background: #1a2350b3; }
+.share > div { padding: 18px; display: grid; gap: 8px; }
+.share img { display: block; width: auto; height: auto; max-width: 100%; max-height: 56dvh; margin-inline: auto; border-radius: 16px; }
+.share-buttons { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 22px; }
+.share-buttons .primary { flex: 1 0 100%; display: grid; place-items: center; text-decoration: none; }
+.share a.plain { display: grid; place-items: center; color: inherit; }
 .on-scene { display: inline-block; margin-top: 14px; padding: 8px 14px; border-radius: 14px; background: #fff; }
 .oops { position: relative; background: #fff; padding: 20px; }
 

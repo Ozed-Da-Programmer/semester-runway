@@ -54,6 +54,10 @@ It is fast because all the random numbers are drawn once and reused for every pl
 
 Any currency the browser knows can be used. The first guess comes from the device's time zone. The example numbers are resized for each common currency so they look sensible. **They are not exchange rates**, and the app never converts a student's own numbers.
 
+## The share picture
+
+The picture is drawn on the student's own device, so nothing is uploaded. It shows the risk, hours and percentages, but never an amount of money. The words are chosen in `src/results/words.ts`. It only says a plan helped if the risk really went down.
+
 ## The water
 
 The surface is a row of 28 points joined by springs. A payment pushes some points and the push spreads along the row. The boat sits on the surface and tilts with its slope. All the drawings are code (SVG), so there are no image files to download.

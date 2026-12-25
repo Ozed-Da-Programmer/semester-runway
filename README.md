@@ -8,6 +8,7 @@ Shows a student the chance their money runs out before the semester ends, when i
 - **See the real risk.** 1,000 possible semesters, shown as 100 boats you can count.
 - **Find your best plan.** Tests 189 mixes of spending, work and fee payments, and picks the easiest safe one.
 - **Compare ways to pay school fees.** At once, in parts, by borrowing or by working, with the full cost of each.
+- **Share your result.** A picture to post or send, made on your device, with no money amounts on it.
 - **Any currency, no sign-up.** Your numbers never leave your device.
 
 Built for Cosmo Hacks 2026. The first working version is in `reference/prototype.html`.

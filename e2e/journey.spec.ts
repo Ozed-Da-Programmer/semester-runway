@@ -137,3 +137,27 @@ test('reduced motion goes straight to the answer', async ({ page }) => {
   await expect(answer(page)).toContainText('31 of 100');
   await expect(page.locator('.scrub-says')).toHaveText('Week 16: 31 of 100 have run aground', slow);
 });
+
+test('makes a picture to share, and saves it', async ({ page }) => {
+  await example(page);
+  await press(page, 'Share my result');
+  const picture = page.getByRole('img', { name: 'My money could run out in 31 of 100 semesters' });
+  await expect(picture).toBeVisible();
+  expect(await picture.evaluate((i: HTMLImageElement) => [i.naturalWidth, i.naturalHeight])).toEqual([1080, 1350]);
+  await shot(page, 'v14-share');
+  const save = async (name: string) => {
+    const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Save picture' }).click()]);
+    expect(file.suggestedFilename()).toBe('my-semester.png');
+    if (process.env.SHOTS) await file.saveAs(`${process.env.SHOTS}/${test.info().project.name}-${name}.png`);
+  };
+  await save('pic-risk');
+  await press(page, 'Close');
+  await press(page, 'How do I stay afloat?');
+  await press(page, /^Without working/);
+  await press(page, 'Compare ways to pay fees');
+  await press(page, 'See my plan');
+  await page.getByRole('switch').check();
+  await press(page, 'Share my result');
+  await expect(page.getByRole('img', { name: /^My plan cuts my risk/ })).toBeVisible();
+  await save('pic-plan');
+});

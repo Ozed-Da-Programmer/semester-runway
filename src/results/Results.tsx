@@ -7,6 +7,7 @@ import { Bar, MoneyBox, PercentBox, Slider } from '../steps/controls';
 import type { Result } from '../worker/sim.worker';
 import { useJob } from '../worker/useJob';
 import { Fleet } from './Fleet';
+import { Share } from './Share';
 
 interface Props {
   saved: Saved;
@@ -83,7 +84,9 @@ export function Results({ saved, base, at, setAt, setDetails, onEdit, onReplay }
           {page === 'fees' && <Fees saved={saved} moves={moves} onUse={change} setDetails={setDetails} />}
           {page === 'final' && <Final saved={saved} now={now} before={before} moves={moves} change={change} reset={() => setMoves(NO_MOVES)} setDetails={setDetails} />}
           {!last && <button className="primary" onClick={() => setAt(at + 1)}>{nextLabel}</button>}
-          {last && <button className="primary" onClick={onEdit}>Edit my numbers</button>}
+          {page === 'answer' && <Share className="plain" before={before} out={before} risk={base.risk} moves={NO_MOVES} />}
+          {last && <Share className="primary" before={before} out={out} risk={now.risk} moves={moves} />}
+          {last && <button className="plain" onClick={onEdit}>Edit my numbers</button>}
         </div>
         {last && <p className="small on-scene">These are estimates from the numbers you typed, not financial advice.</p>}
       </div>
