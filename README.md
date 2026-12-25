@@ -1,5 +1,7 @@
 # Semester Runway
 
+**[Try it live](https://ozed-da-programmer.github.io/semester-runway/)**
+
 Shows a student the chance their money runs out before the semester ends, when it could happen and what would help most.
 
 - **Play your semester.** The screen is your money. It drains, fills and splashes week by week.
