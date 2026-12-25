@@ -24,9 +24,12 @@ If the balance drops below zero at the end of any week, that semester counts as 
 
 ## The screens
 
-- **Start.** The green level shows how much of the semester today's money would cover on its own. It is simple division (money divided by weekly spending), not the simulation.
-- **Play.** One real semester out of the 1,000. If any run out, we pick one that runs out in the usual week, and label it "a hard one".
-- **Answer.** 100 of the 1,000 semesters as small tanks. They are picked so the number of empty ones always equals the number in the headline. Empty ones are kept together, because studies found that scattered ones make a risk look bigger than it is.
+You are a student in a paper boat. The sea is your money.
+
+- **Questions.** Six short ones, one per screen. The sea moves as you answer. This part is simple arithmetic ("on paper"), not the simulation, and it leaves out late money and surprises.
+- **Voyage.** One real semester out of the 1,000, week by week. If any run out, we pick one that runs out in the usual week, and label it "a hard one". Running out leaves the boat on the sand.
+- **Answer.** 100 of the 1,000 semesters as small boats. They are picked so the number aground always equals the number in the headline. Those aground are kept together, because studies found that scattered ones make a risk look bigger than it is.
+- **Best plan, fees, your plan.** One decision per screen. Each choice reruns the 1,000 semesters, and the sea and the student's face change with the risk.
 
 ## Finding the best plan
 
@@ -53,7 +56,7 @@ Any currency the browser knows can be used. The first guess comes from the devic
 
 ## The water
 
-The surface is a row of 40 points joined by springs. A payment pushes some points down and the push spreads along the row. The words are drawn twice, dark and white, and the white copy is cut along the water line.
+The surface is a row of 28 points joined by springs. A payment pushes some points and the push spreads along the row. The boat sits on the surface and tilts with its slope. All the drawings are code (SVG), so there are no image files to download.
 
 ## Where the code is
 
@@ -62,7 +65,7 @@ The surface is a row of 40 points joined by springs. A payment pushes some point
 - `src/model/fast.ts`: the quick version used to compare many plans
 - `src/model/choices.ts`: school fees, choices and the plan finder
 - `src/model/currency.ts`: currencies and example numbers
-- `src/water.ts`: the moving water
-- `src/screens/`: the pages
+- `src/scene/`: the sky, the sea and the boat
+- `src/steps/`, `src/Voyage.tsx`, `src/results/`: the questions, the voyage and the results
 - `src/worker/`: runs the simulation in the background so the page never freezes
 - `src/model/*.test.ts` and `e2e/`: the checks

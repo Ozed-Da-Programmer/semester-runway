@@ -1,0 +1,35 @@
+.scene { position: fixed; inset: 0; overflow: hidden; transition: background-color 0.8s; contain: strict; }
+.sun { position: absolute; left: calc(50% + var(--sun) * 44%); top: calc(28% - sin(var(--sun) * 180deg) * 18%); width: clamp(90px, 13vw, 170px); aspect-ratio: 1; border-radius: 50%; background: #fff6d6; translate: -50% -50%; transition: left 0.8s, top 0.8s; }
+.cloud, .storm { overflow: visible; }
+.cloud { position: absolute; width: clamp(110px, 15vw, 230px); opacity: 0.75; animation: drift 38s ease-in-out infinite alternate; }
+.cloud.one { left: 58%; top: 12%; }
+.cloud.two { left: 82%; top: 30%; scale: 0.7; animation-duration: 52s; }
+.cloud.three { left: -4%; top: 40%; scale: 0.6; animation-duration: 45s; }
+@keyframes drift { to { transform: translateX(-90px); } }
+.sand { position: absolute; left: 0; bottom: 0; width: 100%; height: 13%; }
+.sea { position: absolute; inset: 0; clip-path: inset(80% 0 0 0); }
+.sea.back { background: #3fc48d; }
+.sea.front { background: linear-gradient(#0a8f62 30%, #04603f); }
+.sea b, .rain b { position: absolute; display: grid; place-items: center; border-radius: 50%; font-weight: 800; line-height: 1; }
+.sea b { width: 46px; height: 46px; font-size: 19px; color: #0b7f58; background: #15a273; }
+.sea b:nth-child(3n) { scale: 0.62; rotate: 14deg; }
+.sea b:nth-child(2n) { rotate: -12deg; }
+.boat-spot { position: absolute; left: 0; top: 0; width: clamp(150px, 21vw, 310px); transform-origin: 50% 90%; will-change: transform; }
+.boat { display: block; width: 100%; overflow: visible; }
+.boat .wave { transform-origin: 116px 100px; animation: wave 1.1s ease-in-out infinite alternate; }
+.boat.worried .wave, .boat.stuck .wave { animation: none; transform: rotate(62deg); }
+@keyframes wave { from { transform: rotate(-10deg); } to { transform: rotate(16deg); } }
+.boat .eyes { transform-origin: 91px 55px; animation: blink 4.2s infinite; }
+@keyframes blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(0.1); } }
+.storm { position: absolute; width: 62%; left: 14%; bottom: 96%; animation: storm 0.75s both; }
+@keyframes storm { 0% { transform: translateY(-60px); opacity: 0; } 30% { transform: none; opacity: 1; } 45% { transform: translateX(-7px); } 60% { transform: translateX(7px); } 75% { transform: none; } }
+.rain { position: absolute; inset: 0 8% 0 50%; }
+.rain b { top: -50px; width: 40px; height: 40px; font-size: 18px; background: #ffd84d; color: #8a5a00; animation: fall 0.62s cubic-bezier(0.5, 0, 0.9, 0.6) both; }
+@keyframes fall { to { transform: translateY(62vh) rotate(200deg); } }
+@media (max-width: 699px) {
+  /* Words fill the top of a phone, so keep the sky behind them clear. */
+  .sun { width: 84px; left: calc(86% + var(--sun) * 8%); }
+  .cloud.one { left: 66%; top: 44%; scale: 0.8; }
+  .cloud.two { top: 58%; }
+  .cloud.three { top: 52%; }
+}

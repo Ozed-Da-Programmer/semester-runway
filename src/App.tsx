@@ -1,40 +1,68 @@
 import { useEffect, useMemo, useState } from 'react';
-import { moneyIn, MoneyContext } from './format';
+import { moneyIn, MoneyContext, symbolOf } from './format';
 import { NO_MOVES } from './model/choices';
-import { load, save, type Saved } from './saved';
-import { Numbers } from './screens/Numbers';
-import { Results } from './screens/Results';
-import { Semester } from './screens/Semester';
-import { calmMotion } from './water';
+import { exampleFor } from './model/currency';
+import { Results } from './results/Results';
+import { blank, example, forget, load, save, type Saved } from './saved';
+import { Scene } from './scene/Scene';
+import { calmMotion } from './scene/water';
+import { Questions } from './steps/Questions';
+import { Welcome } from './steps/Welcome';
+import { Voyage } from './Voyage';
 import { useJob } from './worker/useJob';
 
-type Screen = 'numbers' | 'semester' | 'results';
+interface Place {
+  screen: 'welcome' | 'ask' | 'sail' | 'results';
+  at: number;
+}
+const HOME: Place = { screen: 'welcome', at: 0 };
+
+/** Where the student is. The browser's own Back button works too. */
+function usePlace(): [Place, (screen: Place['screen'], at?: number) => void] {
+  const [place, setPlace] = useState(HOME);
+  useEffect(() => {
+    history.replaceState(HOME, '');
+    const back = (e: PopStateEvent) => setPlace((e.state as Place | null) ?? HOME);
+    addEventListener('popstate', back);
+    return () => removeEventListener('popstate', back);
+  }, []);
+  return [place, (screen, at = 0) => {
+    history.pushState({ screen, at }, '');
+    setPlace({ screen, at });
+    scrollTo(0, 0);
+  }];
+}
 
 export function App() {
   const [saved, setSaved] = useState<Saved>(load);
-  const [screen, setScreen] = useState<Screen>('numbers');
+  const [{ screen, at }, go] = usePlace();
   const { details: d, code } = saved;
-  const ask = useMemo(() => ({ d, m: NO_MOVES }), [d]);
-  const { output: base, fresh, failed } = useJob('simulate', ask);
+  const { output: base, fresh, failed } = useJob('simulate', useMemo(() => ({ d, m: NO_MOVES }), [d]));
   const money = useMemo(() => moneyIn(code), [code]);
-
   useEffect(() => save(saved), [saved]);
 
-  const go = (next: Screen) => {
-    setScreen(next);
-    scrollTo(0, 0);
-  };
+  const setSail = () => go(calmMotion() ? 'results' : 'sail');
+  const update = (next: Saved) => setSaved(next.code === code ? next
+    // A new currency needs a new guess at hourly pay. The student's own numbers stay.
+    : { ...next, details: { ...next.details, pay: exampleFor(next.code)?.pay ?? 0 } });
 
-  if (failed) return <p className="oops" role="alert">The simulation could not start. Please reload the page.</p>;
   return (
     <MoneyContext value={money}>
-      {screen === 'numbers' && (
-        <Numbers saved={saved} setSaved={setSaved} onGo={() => go(calmMotion() ? 'results' : 'semester')} />
-      )}
-      {screen === 'semester' && base && fresh && <Semester result={base} onDone={() => go('results')} />}
-      {screen === 'results' && base && fresh && (
-        <Results d={d} base={base} onEdit={() => go('numbers')} onReplay={() => go('semester')} />
-      )}
+      <Scene symbol={symbolOf(code)}>
+        {failed && <p className="oops" role="alert">The simulation could not start. Please reload the page.</p>}
+        {screen === 'welcome' && (
+          <Welcome mine={saved.mine && d.plan.weekly > 0} onContinue={() => go('ask', 0)}
+            onStart={() => { forget(); setSaved(blank(code)); go('ask', 0); }}
+            onExample={() => { setSaved(example()); setSail(); }} />
+        )}
+        {screen === 'ask' && <Questions saved={saved} at={at} setAt={(n) => go('ask', n)} setSaved={update} onLeave={() => go('welcome')} onDone={setSail} />}
+        {screen === 'sail' && base && fresh && <Voyage result={base} onDone={() => go('results')} />}
+        {screen === 'results' && base && (
+          <Results saved={saved} base={base} at={at} setAt={(n) => go('results', n)}
+            setDetails={(part) => setSaved({ ...saved, details: { ...d, ...part } })}
+            onEdit={() => go('ask', 0)} onReplay={() => go('sail')} />
+        )}
+      </Scene>
     </MoneyContext>
   );
 }
