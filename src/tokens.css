@@ -1,8 +1,15 @@
-/* Placeholder tokens. Replaced once a visual direction is chosen. */
 :root {
   --ground: #fff;
-  --ink: #1b2a49;
-  --focus: #1f4fd1;
-  --space: 1rem;
-  --text-lg: clamp(1.5rem, 5vw, 2.25rem);
+  --ink: #0d1f18;
+  --soft: #51605a;
+  --line: #d3dcd7;
+  --field: #f1f5f3;
+  --money: #00794c;
+  --money-dark: #005c39;
+  --money-pale: #8fd9b6;
+  --out: #c62f1d;
+  --radius: 12px;
+  --gutter: clamp(20px, 5vw, 64px);
+  --font: 'Geist Variable', system-ui, sans-serif;
+  color-scheme: light;
 }

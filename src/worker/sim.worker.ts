@@ -1,16 +1,41 @@
+import { buildPlan, compareFees, findPlans, type Details, type FeeOption, type Moves, type Search } from '../model/choices';
 import { cleanPlan } from '../model/clean';
-import { allSemesters, summarise, type Plan } from '../model/model';
+import { pickHundred } from '../model/hundred';
+import { allSemesters, pickStory, summarise, type Plan, type Story, type Summary } from '../model/model';
 
-export interface Result extends ReturnType<typeof summarise> {
-  /** All 1,000 balance paths, ready to draw. */
-  paths: number[][];
+export interface Result extends Summary {
+  /** The cleaned plan these answers belong to. */
+  plan: Plan;
+  /** One semester to play on screen. */
+  story: Story;
+  /** 100 semesters to draw, each starting with today's balance. */
+  hundred: number[][];
   /** Anything the input check changed, in plain words. */
   notes: string[];
 }
 
-onmessage = (e: MessageEvent<{ id: number; plan: Plan }>) => {
-  const { plan, notes } = cleanPlan(e.data.plan);
-  const paths = allSemesters(plan);
-  const result: Result = { ...summarise(paths), paths, notes };
-  postMessage({ id: e.data.id, result });
+/** The questions the page can ask. All of them run here, off the main thread. */
+export interface Jobs {
+  simulate: { input: { d: Details; m: Moves }; output: Result };
+  fees: { input: { d: Details; m: Moves }; output: FeeOption[] };
+  find: { input: { d: Details; onTime: boolean }; output: Search };
+}
+
+const jobs: { [K in keyof Jobs]: (input: Jobs[K]['input']) => Jobs[K]['output'] } = {
+  simulate({ d, m }) {
+    const { plan, notes } = cleanPlan(buildPlan(d, m));
+    const paths = allSemesters(plan);
+    const summary = summarise(paths);
+    return {
+      ...summary, plan, notes,
+      story: pickStory(plan, paths, summary.outWeek),
+      hundred: pickHundred(plan.start, paths, summary.risk),
+    };
+  },
+  fees: ({ d, m }) => compareFees(d, m),
+  find: ({ d, onTime }) => findPlans(d, onTime),
+};
+
+onmessage = (e: MessageEvent<{ id: number; job: keyof Jobs; input: never }>) => {
+  postMessage({ id: e.data.id, output: jobs[e.data.job](e.data.input) });
 };
