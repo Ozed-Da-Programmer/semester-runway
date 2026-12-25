@@ -5,6 +5,7 @@
 Shows a student the chance their money runs out before the semester ends, when it could happen and what would help most.
 
 - **Sail your semester.** You are in a paper boat and the sea is your money. Answer six short questions, then see if you stay afloat.
+- **Make it you.** Choose your sailor's skin, hair and top, then sail for the campus island. There is optional sound too.
 - **See the real risk.** 1,000 possible semesters, shown as 100 boats you can count.
 - **Find your best plan.** Tests 189 mixes of spending, work and fee payments, and picks the easiest safe one.
 - **Compare ways to pay school fees.** At once, in parts, by borrowing or by working, with the full cost of each.

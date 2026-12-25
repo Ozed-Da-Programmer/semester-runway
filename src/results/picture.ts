@@ -3,16 +3,16 @@ import type { Words } from './words';
 const W = 1080, H = 1350, INK = '#1a2350', EDGE = 72;
 const font = (size: number, weight = 850) => `${weight} ${size}px 'Gabarito Variable', system-ui, sans-serif`;
 
-/** The boat on screen, with the student's face as it is now. */
-async function boatImage(): Promise<HTMLImageElement> {
-  const svg = document.querySelector('.boat')!.cloneNode(true) as SVGElement;
+/** A drawing from the screen, such as the boat with the student's face as it is now. */
+async function imageOf(what: '.boat' | '.island', wide: number, high: number): Promise<HTMLImageElement> {
+  const svg = document.querySelector(what)!.cloneNode(true) as SVGElement;
   svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-  svg.setAttribute('width', '960');
-  svg.setAttribute('height', '720');
+  svg.setAttribute('width', String(wide));
+  svg.setAttribute('height', String(high));
   svg.setAttribute('overflow', 'visible');
   svg.setAttribute('font-family', 'system-ui, sans-serif');
   // The stylesheet lowers the arm when worried. A picture has no stylesheet.
-  if (!svg.classList.contains('happy')) svg.querySelector('.wave')!.setAttribute('transform', 'rotate(62 116 100)');
+  if (what === '.boat' && !svg.classList.contains('happy')) svg.querySelector('.wave')!.setAttribute('transform', 'rotate(62 116 100)');
   const img = new Image();
   img.src = `data:image/svg+xml,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
   await img.decode();
@@ -21,7 +21,7 @@ async function boatImage(): Promise<HTMLImageElement> {
 
 /** Draws the picture on this device. Nothing is uploaded. */
 export async function drawPicture(words: Words, risk: number, address: string): Promise<Blob> {
-  const [boat] = await Promise.all([boatImage(), document.fonts.load(font(90)), document.fonts.load(font(40, 700))]);
+  const [boat, island] = await Promise.all([imageOf('.boat', 960, 720), imageOf('.island', 960, 680), document.fonts.load(font(90)), document.fonts.load(font(40, 700))]);
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const c = canvas.getContext('2d')!;
@@ -69,6 +69,8 @@ export async function drawPicture(words: Words, risk: number, address: string): 
     for (let i = 0; i <= W; i += 12) c.lineTo(i, top - lift + Math.sin(i / 150 + shift) * 16);
     c.lineTo(W, H); c.fillStyle = colour; c.fill();
   };
+  // A safe plan reaches the island.
+  if (safe) c.drawImage(island, 40, top - 270, 400, 283);
   wave(26, 2.4, '#3fc48d');
   // Shrink the boat if a long plan needs the room.
   const room = top - (words.steps.length ? y + 90 : y + 40), high = Math.min(390, Math.max(240, room / 0.86)), wide = high * (4 / 3);

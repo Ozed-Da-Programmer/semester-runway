@@ -4,6 +4,7 @@ import { NO_MOVES } from './model/choices';
 import { exampleFor } from './model/currency';
 import { Results } from './results/Results';
 import { blank, example, forget, load, save, type Saved } from './saved';
+import { loadSailor, saveSailor, type Sailor } from './scene/sailor';
 import { Scene } from './scene/Scene';
 import { calmMotion } from './scene/water';
 import { Questions } from './steps/Questions';
@@ -35,11 +36,13 @@ function usePlace(): [Place, (screen: Place['screen'], at?: number) => void] {
 
 export function App() {
   const [saved, setSaved] = useState<Saved>(load);
+  const [sailor, setSailor] = useState<Sailor>(loadSailor);
   const [{ screen, at }, go] = usePlace();
   const { details: d, code } = saved;
   const { output: base, fresh, failed } = useJob('simulate', useMemo(() => ({ d, m: NO_MOVES }), [d]));
   const money = useMemo(() => moneyIn(code), [code]);
   useEffect(() => save(saved), [saved]);
+  useEffect(() => saveSailor(sailor), [sailor]);
 
   const setSail = () => go(calmMotion() ? 'results' : 'sail');
   const update = (next: Saved) => setSaved(next.code === code ? next
@@ -48,10 +51,10 @@ export function App() {
 
   return (
     <MoneyContext value={money}>
-      <Scene symbol={coinOf(code)} world={screen === 'welcome'}>
+      <Scene symbol={coinOf(code)} world={screen === 'welcome'} sailor={sailor}>
         {failed && <p className="oops" role="alert">The simulation could not start. Please reload the page.</p>}
         {screen === 'welcome' && (
-          <Welcome code={code} onCurrency={(next) => update({ ...saved, code: next })} mine={saved.mine && d.plan.weekly > 0} onContinue={() => go('ask', 0)}
+          <Welcome code={code} sailor={sailor} onSailor={setSailor} onCurrency={(next) => update({ ...saved, code: next })} mine={saved.mine && d.plan.weekly > 0} onContinue={() => go('ask', 0)}
             onStart={() => { forget(); setSaved(blank(code)); go('ask', 0); }}
             onExample={() => { setSaved(example(code)); setSail(); }} />
         )}

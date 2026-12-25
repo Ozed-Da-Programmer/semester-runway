@@ -58,9 +58,13 @@ Any currency the browser knows can be used. The first guess comes from the devic
 
 The picture is drawn on the student's own device, so nothing is uploaded. It shows the risk, hours and percentages, but never an amount of money. The words are chosen in `src/results/words.ts`. It only says a plan helped if the risk really went down.
 
+## The sailor, the island and the sound
+
+The student can change how the sailor looks. The choice stays in this browser. The campus island gets closer each week, and on the results screens it is close when the plan is safe. Sound is off until the student turns it on. The sounds are made from tones and noise in `src/scene/sound.ts`, so there are no audio files.
+
 ## The water
 
-The surface is a row of 28 points joined by springs. A payment pushes some points and the push spreads along the row. The boat sits on the surface and tilts with its slope. All the drawings are code (SVG), so there are no image files to download.
+The surface is a row of 28 points joined by springs. A payment pushes some points and the push spreads along the row. Only a thin strip along the surface is redrawn each frame. The deep water below just slides up and down, which keeps cheap phones smooth. The boat sits on the surface and tilts with its slope. All the drawings are code (SVG), so there are no image files to download.
 
 ## Where the code is
 

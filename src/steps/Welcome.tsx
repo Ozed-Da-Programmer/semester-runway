@@ -1,10 +1,15 @@
 import { useMemo, useRef } from 'react';
 import { coinOf } from '../format';
 import { guessCurrency, POPULAR, SCALE } from '../model/currency';
+import type { Sailor } from '../scene/sailor';
+import { SailorPicker } from '../scene/SailorPicker';
+import { SoundButton } from '../scene/SoundButton';
 import { useStage, useView, type View } from '../scene/Scene';
 import { CurrencyOptions } from './CurrencyOptions';
 
 interface Props {
+  sailor: Sailor;
+  onSailor: (s: Sailor) => void;
   code: string;
   onCurrency: (code: string) => void;
   mine: boolean;
@@ -14,7 +19,7 @@ interface Props {
 }
 const VIEW: View = { sky: '#ffcb45', level: 0.24, sun: 0.5, mood: 'happy' };
 
-export function Welcome({ code, onCurrency, mine, onStart, onContinue, onExample }: Props) {
+export function Welcome({ sailor, onSailor, code, onCurrency, mine, onStart, onContinue, onExample }: Props) {
   // On a phone the words need more room, so the sea starts lower.
   const view = useMemo(() => ({ ...VIEW, level: innerWidth < 700 ? 0.15 : VIEW.level }), []);
   useView(view);
@@ -32,7 +37,7 @@ export function Welcome({ code, onCurrency, mine, onStart, onContinue, onExample
 
   return (
     <main className="step welcome">
-      <header className="bar"><p className="brand">Semester Runway</p></header>
+      <header className="bar"><p className="brand">Semester Runway</p><div className="bar-end"><SailorPicker symbol={coinOf(code)} sailor={sailor} onChange={onSailor} /><SoundButton /></div></header>
       <div className="step-body">
         <h1>Will your money last the semester?</h1>
         <p className="say">You are the one in the boat. The sea is your money. Let's see if you stay afloat.</p>

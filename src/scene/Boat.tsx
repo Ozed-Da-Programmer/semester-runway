@@ -1,3 +1,5 @@
+import type { Sailor } from './sailor';
+
 export type Mood = 'happy' | 'proud' | 'worried' | 'stuck';
 
 const MOUTH: Record<Mood, string> = {
@@ -8,7 +10,8 @@ const MOUTH: Record<Mood, string> = {
 };
 
 /** A student in a paper boat folded from a banknote in their own currency. */
-export function Boat({ symbol, mood }: { symbol: string; mood: Mood }) {
+export function Boat({ symbol, mood, sailor }: { symbol: string; mood: Mood; sailor: Sailor }) {
+  const { skin, hair, colour, top } = sailor, hijab = hair === 'hijab';
   return (
     <svg viewBox="0 0 240 180" className={`boat ${mood === 'proud' ? 'happy' : mood}`} aria-hidden="true">
       {/* sail */}
@@ -17,16 +20,23 @@ export function Boat({ symbol, mood }: { symbol: string; mood: Mood }) {
       <path d="M134 40 170 98h-60z" fill="none" stroke="#5fb98a" strokeWidth="2.500" />
       {/* student: bag, body, arm, head */}
       <rect x="46" y="76" width="34" height="46" rx="12" fill="#2a3a8f" />
-      <path d="M58 130V104q0-22 22-22h22q22 0 22 22v26z" fill="#ff5c35" />
+      <path d="M58 130V104q0-22 22-22h22q22 0 22 22v26z" fill={top} />
       <path d="M72 84q3 14 1 40" stroke="#2a3a8f" strokeWidth="7" fill="none" strokeLinecap="round" />
       <g className="wave">
-        <path d="M116 100q18-4 24-28" stroke="#ff5c35" strokeWidth="15" fill="none" strokeLinecap="round" />
-        <circle cx="141" cy="64" r="8.500" fill="#8b5637" />
+        <path d="M116 100q18-4 24-28" stroke={top} strokeWidth="15" fill="none" strokeLinecap="round" />
+        <circle cx="141" cy="64" r="8.500" fill={skin} />
       </g>
-      <rect x="83" y="68" width="16" height="18" rx="7" fill="#754528" />
-      <path d="M64 46a27 25 0 0 1 54 0q2 10-4 14H68q-6-5-4-14z" fill="#1d1512" />
-      <circle cx="91" cy="55" r="22" fill="#8b5637" />
-      <path d="M68 50q6-17 24-16 17 0 22 16-10-8-22-8-14 0-24 8z" fill="#1d1512" />
+      {hair === 'braids' && <path d="M62 52a29 28 0 0 1 58 0q3 24 0 48-8 5-13 0V60H75v40q-6 5-13 0-3-24 0-48z" fill={colour} />}
+      {hair === 'afro' && <circle cx="91" cy="44" r="35" fill={colour} />}
+      {hair === 'bun' && <circle cx="91" cy="22" r="13" fill={colour} />}
+      <rect x="83" y="68" width="16" height="18" rx="7" fill={skin} />
+      <rect x="83" y="74" width="16" height="9" fill="#000" opacity="0.14" />
+      {(hair === 'short' || hair === 'bun') && <path d="M64 46a27 25 0 0 1 54 0q2 10-4 14H68q-6-5-4-14z" fill={colour} />}
+      {hijab && <path d="M61 56a30 31 0 0 1 60 0q0 18 7 34-14 14-37 14T54 90q7-16 7-34z" fill={colour} />}
+      {hair === 'low' && <path d="M67.500 53a23.500 23.500 0 0 1 47 0z" fill={colour} />}
+      <circle cx="91" cy={hijab ? 57 : 55} r={hijab ? 20 : 22} fill={skin} />
+      {hair === 'low' && <path d="M69.500 49a22 22 0 0 1 43 0q-21-9-43 0z" fill={colour} />}
+      {!hijab && hair !== 'low' && <path d="M68 50q6-17 24-16 17 0 22 16-10-8-22-8-14 0-24 8z" fill={colour} />}
       <g className="eyes" fill="#1d1512">
         <circle cx="83" cy="55" r="2.900" /><circle cx="100" cy="55" r="2.900" />
       </g>

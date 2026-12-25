@@ -25,6 +25,6 @@ test('one tap changes the currency everywhere', async ({ page }) => {
   await expect(page.locator('.boat text')).toHaveText('₫');
   await page.getByRole('button', { name: 'Start my semester' }).click();
   await expect(page.getByLabel('Currency')).toHaveValue('VND');
-  await expect(page.locator('.sea b').first()).toHaveText('₫');
+  await expect(page.locator('.sea-coins b').first()).toHaveText('₫');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });

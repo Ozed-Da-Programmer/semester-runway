@@ -1,4 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { SoundButton } from '../scene/SoundButton';
 
 interface MoneyProps {
   symbol: string;
@@ -118,7 +119,7 @@ export function Bar({ at, of, onBack, children }: { at?: number; of?: number; on
           {Array.from({ length: of }, (_, i) => <i key={i} className={i < at ? 'done' : ''} />)}
         </div>
       )}
-      {children}
+      <div className="bar-end">{children}<SoundButton /></div>
     </header>
   );
 }

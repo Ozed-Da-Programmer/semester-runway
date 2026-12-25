@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMoney } from './format';
 import type { MoneyEvent } from './model/model';
+import { SoundButton } from './scene/SoundButton';
 import { useStage, type Weather } from './scene/Scene';
 import type { Result } from './worker/sim.worker';
 
@@ -39,6 +40,7 @@ export function Voyage({ result, onDone }: { result: Result; onDone: () => void 
       level: dry ? 0 : 0.03 + (now / top) * FULL,
       sun: week / plan.weeks,
       mood: dry ? 'stuck' : ended ? 'proud' : now / top < 0.28 || has('surprise') || has('late') ? 'worried' : 'happy',
+      near: week / plan.weeks,
       weather,
     });
   }, [week, dry, ended, events, plan, show, story, top]);
@@ -88,7 +90,7 @@ export function Voyage({ result, onDone }: { result: Result; onDone: () => void 
           </ul>
         )}
       </div>
-      <button className="skip" onClick={onDone}>Skip</button>
+      <div className="voyage-end"><SoundButton /><button className="skip" onClick={onDone}>Skip</button></div>
     </main>
   );
 }
