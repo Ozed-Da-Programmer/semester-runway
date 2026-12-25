@@ -4,6 +4,14 @@
 
 Shows a student the chance their money runs out before the semester ends, when it could happen and what would help most.
 
+![A student in a paper boat on a sea of coins, with a button to start](docs/images/start.png)
+
+| If the money runs out | The real risk | A plan that works |
+| --- | --- | --- |
+| ![The boat stuck on dry sand in week 9](docs/images/aground.png) | ![100 small boats, 40 of them aground](docs/images/answer.png) | ![The easiest plan, with the student in a graduation cap](docs/images/plan.png) |
+
+These show the example student built into the app, not a real person.
+
 - **Sail your semester.** You are in a paper boat and the sea is your money. Answer six short questions, then see if you stay afloat.
 - **Make it you.** Choose your sailor's skin, hair and top, then sail for the campus island. There is optional sound too.
 - **See the real risk.** 1,000 possible semesters, shown as 100 boats you can count.
