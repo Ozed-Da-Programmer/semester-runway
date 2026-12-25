@@ -22,9 +22,47 @@ If the balance drops below zero at the end of any week, that semester counts as 
 - **When the next allowance is due.** The first prototype assumed 4 weeks. It matters a lot: for the example student the risk is about 32% if it is due in week 4 and about 3% in week 2. The app now takes the week as an input.
 - **Odd numbers.** Blank or negative amounts count as zero. A cost due before week 1 is counted in week 1. A cost due after the last week is left out. In both cases the app returns a note saying so.
 
+## The screens
+
+- **Start.** The green level shows how much of the semester today's money would cover on its own. It is simple division (money divided by weekly spending), not the simulation.
+- **Play.** One real semester out of the 1,000. If any run out, we pick one that runs out in the usual week, and label it "a hard one".
+- **Answer.** 100 of the 1,000 semesters as small tanks. They are picked so the number of empty ones always equals the number in the headline. Empty ones are kept together, because studies found that scattered ones make a risk look bigger than it is.
+
+## Finding the best plan
+
+The app tries every mix of:
+
+- spending 0% to 40% less, in steps of 5%
+- working 0 to 12 hours a week, in steps of 2
+- paying fees at once, in 3 parts, or with a loan
+
+That is 9 x 7 x 3 = 189 plans, each tested on the same 1,000 semesters. A plan is "safe" if 10 or fewer semesters in 100 run out. Among the safe ones, the easiest has the lowest effort score: 1 point for each 5% cut, each 2 hours of work, or splitting the fees, and 6 points for borrowing. **These points are our own judgement**, not a scientific scale. Borrowing scores high because it costs money and has to be repaid.
+
+It is fast because all the random numbers are drawn once and reused for every plan. A test checks that this shortcut gives exactly the same risk as the full simulation.
+
+## Ways to pay fees
+
+- **At once:** the full fee leaves in the week it is due.
+- **In 3 parts:** three equal payments, 4 weeks apart, or closer if the semester ends sooner. A school's extra charge can be added.
+- **Borrow:** the loan pays the fee, so nothing leaves during the semester. That makes it look very safe, so the app always shows the total owed afterwards. Interest is simple and monthly.
+- **Work:** the fewest hours a week, up to 20, that bring the risk to 10 in 100.
+
+## Currency
+
+Any currency the browser knows can be used. The first guess comes from the device's time zone. The example numbers are resized for each common currency so they look sensible. **They are not exchange rates**, and the app never converts a student's own numbers.
+
+## The water
+
+The surface is a row of 40 points joined by springs. A payment pushes some points down and the push spreads along the row. The words are drawn twice, dark and white, and the white copy is cut along the water line.
+
 ## Where the code is
 
 - `src/model/model.ts`: the simulation
 - `src/model/clean.ts`: makes typed-in numbers safe
+- `src/model/fast.ts`: the quick version used to compare many plans
+- `src/model/choices.ts`: school fees, choices and the plan finder
+- `src/model/currency.ts`: currencies and example numbers
+- `src/water.ts`: the moving water
+- `src/screens/`: the pages
 - `src/worker/`: runs the simulation in the background so the page never freezes
-- `src/model/model.test.ts`: the checks
+- `src/model/*.test.ts` and `e2e/`: the checks

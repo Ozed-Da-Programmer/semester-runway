@@ -2,7 +2,13 @@
 
 Shows a student the chance their money runs out before the semester ends, when it could happen and what would help most.
 
-Rebuild in progress for Cosmo Hacks 2026. The first working version is in `reference/prototype.html`.
+- **Play your semester.** The screen is your money. It drains, fills and splashes week by week.
+- **See the real risk.** 1,000 possible semesters, shown as 100 you can count.
+- **Find your best plan.** Tests 189 mixes of spending, work and fee payments, and picks the easiest safe one.
+- **Compare ways to pay school fees.** At once, in parts, by borrowing or by working, with the full cost of each.
+- **Any currency, no sign-up.** Your numbers never leave your device.
+
+Built for Cosmo Hacks 2026. The first working version is in `reference/prototype.html`.
 
 ## Run it
 
