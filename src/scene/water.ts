@@ -91,9 +91,11 @@ export function useWater(root: React.RefObject<HTMLElement | null>): Water {
     const frame = (now: number) => {
       left += Math.min(0.05, (now - last) / 1000);
       last = now;
+      raf = requestAnimationFrame(frame);
+      // Rest while a pop-up covers the sea, so the share picture is drawn sooner.
+      if (document.querySelector('dialog[open]')) { left = 0; return; }
       for (; left >= 1 / 60; left -= 1 / 60) step();
       paint(now / 1000);
-      raf = requestAnimationFrame(frame);
     };
     redraw.current = () => { if (calm) { level = target.current; near = nearTarget.current; paint(0); } };
     const size = new ResizeObserver(() => { measure(); paint(performance.now() / 1000); });

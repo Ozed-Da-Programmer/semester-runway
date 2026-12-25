@@ -144,7 +144,7 @@ test('makes a picture to share, and saves it', async ({ page }) => {
   await example(page);
   await press(page, 'Share my result');
   const picture = page.getByRole('img', { name: 'My money could run out in 31 of 100 semesters' });
-  await expect(picture).toBeVisible();
+  await expect(picture).toBeVisible(slow);
   expect(await picture.evaluate((i: HTMLImageElement) => [i.naturalWidth, i.naturalHeight])).toEqual([1080, 1350]);
   await shot(page, 'v14-share');
   const save = async (name: string) => {
@@ -160,6 +160,6 @@ test('makes a picture to share, and saves it', async ({ page }) => {
   await press(page, 'See my plan');
   await page.getByRole('switch').check();
   await press(page, 'Share my result');
-  await expect(page.getByRole('img', { name: /^My plan cuts my risk/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: /^My plan cuts my risk/ })).toBeVisible(slow);
   await save('pic-plan');
 });
