@@ -30,8 +30,12 @@ export function useView({ sky, level, sun, mood }: View) {
 
 const COINS = [[6, 72], [15, 90], [24, 78], [33, 93], [41, 70], [50, 86], [59, 95], [66, 76], [77, 90], [86, 80], [94, 94], [10, 60], [46, 57], [71, 62], [90, 64], [29, 63]];
 
+/** Money from everywhere, floating in the sea on the first screen. */
+const WORLD = ['$', '₦', '€', '₹', '£', '¥', 'R$', '₵', '₩', '₱', 'R', '₺', '₫', 'KSh', '฿', '₴'];
+const size = (s: string) => ({ fontSize: s.length > 2 ? 13 : s.length > 1 ? 16 : undefined });
+
 /** One world shared by every screen: sky, sun, sand, sea and the boat. */
-export function Scene({ symbol, children }: { symbol: string; children: ReactNode }) {
+export function Scene({ symbol, world, children }: { symbol: string; world: boolean; children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const water = useWater(root);
   const [view, setView] = useState<View>({ sky: '#ffcb45', level: 0.3, sun: 0, mood: 'happy' });
@@ -70,11 +74,14 @@ export function Scene({ symbol, children }: { symbol: string; children: ReactNod
         </div>
         {weather?.kind === 'coins' && (
           <div className="rain" key={weather.id}>
-            {Array.from({ length: 12 }, (_, i) => <b key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 6) * 55}ms` }}>{symbol}</b>)}
+            {Array.from({ length: 12 }, (_, i) => <b key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 6) * 55}ms`, ...size(symbol) }}>{symbol}</b>)}
           </div>
         )}
         <div className="sea front" data-sea="front">
-          {COINS.map(([x, y], i) => <b key={i} style={{ left: `${x}%`, top: `${y}%` }}>{symbol}</b>)}
+          {COINS.map(([x, y], i) => {
+            const sign = world ? WORLD[i]! : symbol;
+            return <b key={i} style={{ left: `${x}%`, top: `${y}%`, ...size(sign) }}>{sign}</b>;
+          })}
         </div>
       </div>
       {children}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { moneyIn, MoneyContext, symbolOf } from './format';
+import { moneyIn, MoneyContext, coinOf } from './format';
 import { NO_MOVES } from './model/choices';
 import { exampleFor } from './model/currency';
 import { Results } from './results/Results';
@@ -48,12 +48,12 @@ export function App() {
 
   return (
     <MoneyContext value={money}>
-      <Scene symbol={symbolOf(code)}>
+      <Scene symbol={coinOf(code)} world={screen === 'welcome'}>
         {failed && <p className="oops" role="alert">The simulation could not start. Please reload the page.</p>}
         {screen === 'welcome' && (
-          <Welcome mine={saved.mine && d.plan.weekly > 0} onContinue={() => go('ask', 0)}
+          <Welcome code={code} onCurrency={(next) => update({ ...saved, code: next })} mine={saved.mine && d.plan.weekly > 0} onContinue={() => go('ask', 0)}
             onStart={() => { forget(); setSaved(blank(code)); go('ask', 0); }}
-            onExample={() => { setSaved(example()); setSail(); }} />
+            onExample={() => { setSaved(example(code)); setSail(); }} />
         )}
         {screen === 'ask' && <Questions saved={saved} at={at} setAt={(n) => go('ask', n)} setSaved={update} onLeave={() => go('welcome')} onDone={setSail} />}
         {screen === 'sail' && base && fresh && <Voyage result={base} onDone={() => go('results')} />}

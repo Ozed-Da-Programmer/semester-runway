@@ -11,6 +11,9 @@ export const symbolOf = (code: string) =>
   new Intl.NumberFormat('en', { style: 'currency', currency: code, currencyDisplay: 'narrowSymbol' })
     .formatToParts(0).find((p) => p.type === 'currency')?.value ?? code;
 
+/** The short sign that fits on a coin. */
+export const coinOf = (code: string) => symbolOf(code).replace(/^F\s/, '');
+
 export const MoneyContext = createContext<Money>(String);
 export const useMoney = () => useContext(MoneyContext);
 

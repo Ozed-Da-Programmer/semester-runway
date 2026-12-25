@@ -75,5 +75,7 @@ describe('currency', () => {
     expect(guessCurrency('Europe/London')).toBe('GBP');
     expect(guessCurrency('America/New_York')).toBe('USD');
     expect(guessCurrency('')).toBe('USD');
+    const places = { 'Africa/Dakar': 'XOF', 'Africa/Douala': 'XAF', 'Asia/Saigon': 'VND', 'America/Argentina/Buenos_Aires': 'ARS', 'Asia/Calcutta': 'INR', 'Europe/Paris': 'EUR', 'Europe/Istanbul': 'TRY', 'Europe/Kyiv': 'UAH', 'Australia/Sydney': 'AUD', 'America/Toronto': 'CAD' };
+    for (const [zone, code] of Object.entries(places)) expect(guessCurrency(zone)).toBe(code);
   });
 });

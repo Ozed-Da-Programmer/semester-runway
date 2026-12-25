@@ -10,6 +10,7 @@ export interface Saved {
 
 const KEY = 'semester-runway-2';
 
+/** The example student, in this currency if we have sensible sizes for it, or else in dollars. */
 export function example(code = guessCurrency()): Saved {
   const own = exampleFor(code);
   return own ? { code, details: own, mine: false } : { code: 'USD', details: exampleFor('USD')!, mine: false };
@@ -20,7 +21,7 @@ export function blank(code = guessCurrency()): Saved {
   const { details: e } = example(code);
   return {
     code, mine: false,
-    details: { ...e, plan: { ...e.plan, start: 0, weekly: 0, allow: 0, shock: 0, costs: [] }, fees: { amount: 0, week: 4 } },
+    details: { ...e, pay: exampleFor(code)?.pay ?? 0, plan: { ...e.plan, start: 0, weekly: 0, allow: 0, shock: 0, costs: [] }, fees: { amount: 0, week: 4 } },
   };
 }
 

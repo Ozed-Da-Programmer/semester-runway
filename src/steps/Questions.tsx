@@ -1,10 +1,11 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { symbolOf, useMoney } from '../format';
 import type { Details } from '../model/choices';
 import { MAX_WEEKS, MIN_WEEKS } from '../model/clean';
-import { currencies, exampleFor, SCALE } from '../model/currency';
+import { exampleFor } from '../model/currency';
 import type { Saved } from '../saved';
 import { useView } from '../scene/Scene';
+import { CurrencyOptions } from './CurrencyOptions';
 import { Bar, Chips, MoneyBox, Slider, weekName } from './controls';
 import { onPaper } from './money';
 
@@ -127,15 +128,10 @@ export function Questions({ saved, at, setAt, setSaved, onLeave, onDone }: Props
 
 function Currency({ code, onChange }: { code: string; onChange: (c: string) => void }) {
   const id = useId();
-  const all = useMemo(currencies, []);
-  const group = (common: boolean) => all.filter((c) => c.code in SCALE === common).map((c) => <option key={c.code} value={c.code}>{c.code}, {c.name}</option>);
   return (
     <div className="currency">
       <label htmlFor={id}>Currency</label>
-      <select id={id} value={code} onChange={(e) => onChange(e.target.value)}>
-        <optgroup label="Common">{group(true)}</optgroup>
-        <optgroup label="All others">{group(false)}</optgroup>
-      </select>
+      <select id={id} value={code} onChange={(e) => onChange(e.target.value)}><CurrencyOptions /></select>
     </div>
   );
 }

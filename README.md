@@ -9,7 +9,7 @@ Shows a student the chance their money runs out before the semester ends, when i
 - **Find your best plan.** Tests 189 mixes of spending, work and fee payments, and picks the easiest safe one.
 - **Compare ways to pay school fees.** At once, in parts, by borrowing or by working, with the full cost of each.
 - **Share your result.** A picture to post or send, made on your device, with no money amounts on it.
-- **Any currency, no sign-up.** Your numbers never leave your device.
+- **Works in any currency, no sign-up.** It guesses yours from your device's clock, and one tap changes it. Your numbers never leave your device.
 
 Built for Cosmo Hacks 2026. The first working version is in `reference/prototype.html`.
 
