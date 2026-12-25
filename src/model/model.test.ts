@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import * as reference from '../../reference/model.mjs';
 import { cleanPlan } from './clean';
 import { EXAMPLE } from './example';
-import { makeRandom, normal, safeWeekly, simulate, wobble, type Plan } from './model';
+import { allSemesters, makeRandom, normal, pickStory, safeWeekly, simulate, wobble, type Plan } from './model';
 
 const calm: Plan = { weeks: 16, start: 0, allow: 0, late: 0, cv: 0, weekly: 0, shockP: 0, shock: 0, costs: [] };
 
@@ -50,6 +50,26 @@ describe('when the next allowance is due', () => {
   test('an earlier allowance never makes the example riskier', () => {
     const risks = [1, 2, 3, 4].map((firstAllow) => simulate({ ...EXAMPLE, firstAllow }).risk);
     expect(risks).toEqual([...risks].sort((a, b) => a - b));
+  });
+});
+
+describe('the semester played on screen', () => {
+  test('is a real one from the 1,000, runs out in the usual week, and its events add up', () => {
+    const paths = allSemesters(EXAMPLE), { outWeek } = simulate(EXAMPLE);
+    const story = pickStory(EXAMPLE, paths, outWeek);
+    expect(paths).toContainEqual(story.path);
+    expect(story.path.findIndex((b) => b < 0) + 1).toBe(outWeek);
+    let balance = EXAMPLE.start;
+    story.path.forEach((end, i) => {
+      for (const e of story.events) if (e.week === i + 1) balance += e.amount;
+      expect(balance).toBeCloseTo(end, 4);
+    });
+  });
+  test('is a safe one when no semester runs out', () => {
+    const safe = { ...EXAMPLE, start: 1e7 };
+    const story = pickStory(safe, allSemesters(safe), null);
+    expect(story.runsOut).toBe(false);
+    expect(Math.min(...story.path)).toBeGreaterThan(0);
   });
 });
 

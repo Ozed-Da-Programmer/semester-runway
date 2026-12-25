@@ -36,6 +36,15 @@ export interface Summary {
   bands: [number, number, number][];
 }
 
+/** One thing that happened to the money in a week. */
+export interface MoneyEvent {
+  week: number;
+  kind: 'allowance' | 'late' | 'extra' | 'spend' | 'cost' | 'surprise';
+  /** Change to the balance. Zero for a late allowance. */
+  amount: number;
+  name?: string;
+}
+
 /** Repeatable random numbers: the same seed always gives the same semesters. */
 export function makeRandom(seed: number): () => number {
   return () => {
@@ -57,8 +66,8 @@ export function wobble(z: number, cv: number): number {
   return Math.exp(Math.sqrt(s2) * z - s2 / 2);
 }
 
-/** One semester: the balance at the end of every week. */
-export function oneSemester(p: Plan, rand: () => number): number[] {
+/** One semester: the balance at the end of every week. Pass log to hear each event. */
+export function oneSemester(p: Plan, rand: () => number, log?: (e: MoneyEvent) => void): number[] {
   const first = p.firstAllow ?? 4;
   const income = new Array<number>(p.weeks + 4).fill(0);
   const path: number[] = [];
@@ -71,12 +80,25 @@ export function oneSemester(p: Plan, rand: () => number): number[] {
     if (w >= first && (w - first) % 4 === 0) {
       const delay = lateDraw < p.late ? (delayDraw < 0.5 ? 1 : 2) : 0;
       income[w + delay]! += p.allow;
+      if (delay && p.allow) log?.({ week: w, kind: 'late', amount: 0 });
     }
     balance += income[w]! + (p.extra ?? 0);
-    balance -= p.weekly * wobble(zSpend, p.cv);
-    for (const c of p.costs) if (c.week === w) balance -= c.amount;
+    if (income[w]) log?.({ week: w, kind: 'allowance', amount: income[w]! });
+    if (p.extra) log?.({ week: w, kind: 'extra', amount: p.extra });
+    const spent = p.weekly * wobble(zSpend, p.cv);
+    balance -= spent;
+    if (spent) log?.({ week: w, kind: 'spend', amount: -spent });
+    for (const c of p.costs) {
+      if (c.week !== w) continue;
+      balance -= c.amount;
+      log?.({ week: w, kind: 'cost', amount: -c.amount, name: c.name });
+    }
     // Monthly chance turned into a weekly chance.
-    if (shockDraw < 1 - Math.pow(1 - p.shockP, 1 / 4)) balance -= p.shock * wobble(zShock, 0.5);
+    if (shockDraw < 1 - Math.pow(1 - p.shockP, 1 / 4)) {
+      const surprise = p.shock * wobble(zShock, 0.5);
+      balance -= surprise;
+      if (surprise) log?.({ week: w, kind: 'surprise', amount: -surprise });
+    }
     path.push(balance);
   }
   return path;
@@ -86,6 +108,33 @@ export function oneSemester(p: Plan, rand: () => number): number[] {
 export function allSemesters(p: Plan): number[][] {
   const rand = makeRandom(211);
   return Array.from({ length: RUNS }, () => oneSemester(p, rand));
+}
+
+export interface Story {
+  /** True if this semester runs out of money. */
+  runsOut: boolean;
+  path: number[];
+  events: MoneyEvent[];
+}
+
+/**
+ * Picks one real semester from the 1,000 to play on screen: one that runs out in
+ * the usual week, or, if none run out, the one that ends in the middle.
+ */
+export function pickStory(p: Plan, paths: number[][], outWeek: number | null): Story {
+  let index: number;
+  if (outWeek !== null) {
+    const outAt = paths.map((path) => path.findIndex((b) => b < 0) + 1);
+    const nearest = Math.min(...outAt.filter(Boolean).map((w) => Math.abs(w - outWeek)));
+    index = outAt.findIndex((w) => w > 0 && Math.abs(w - outWeek) === nearest);
+  } else {
+    const byEnd = paths.map((path, i) => [path[path.length - 1]!, i] as const).sort((a, b) => a[0] - b[0]);
+    index = byEnd[Math.floor(byEnd.length / 2)]![1];
+  }
+  const rand = makeRandom(211), events: MoneyEvent[] = [];
+  for (let i = 0; i < index; i++) oneSemester(p, rand);
+  const path = oneSemester(p, rand, (e) => events.push(e));
+  return { runsOut: outWeek !== null, path, events };
 }
 
 export function quantile(sorted: number[], q: number): number {
