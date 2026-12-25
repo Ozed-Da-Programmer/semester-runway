@@ -59,7 +59,7 @@ test('asks one question at a time, then sails', async ({ page }) => {
 test('plays the example to the end and explains it', async ({ page }) => {
   await press(page, 'Watch an example');
   await expect(page.locator('.week')).toHaveText('Week 4 of 16', slow);
-  await shot(page, 'v6-sailing', 300);
+  await shot(page, 'v6-sailing', 60);
   await expect(page.locator('.verdict')).toHaveText('Out of money, with 7 weeks to go.', slow);
   await shot(page, 'v7-aground', 1100);
   await expect(answer(page)).toHaveText('Your money runs out in about 31 of 100 semesters.');
@@ -73,6 +73,7 @@ test('goes from the answer to a plan, step by step', async ({ page }) => {
   await expect(page.getByText('We tested 189 plans')).toBeVisible();
   await press(page, /^Easiest/);
   await expect(page.getByRole('button', { name: /^Easiest/ })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.cap')).toBeVisible();
   await shot(page, 'v9-plan');
   await press(page, 'Compare ways to pay fees');
   await expect(page.getByText('Borrow is the safest this semester.')).toBeVisible();
@@ -126,7 +127,8 @@ test('nothing in, and huge numbers, still give an answer', async ({ page }) => {
   await shot(page, 'v12-huge');
   for (let i = 0; i < 5; i++) await press(page, 'Next');
   await press(page, 'Set sail');
-  await shot(page, 'v13-huge-sail', 2500);
+  await expect(page.locator('.verdict')).toHaveText('You made it to the end!', slow);
+  await shot(page, 'v13-made-it');
   await press(page, 'Skip');
   await expect(answer(page)).toHaveText('Your money lasts in every semester we tried.');
 });

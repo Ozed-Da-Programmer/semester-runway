@@ -10,7 +10,7 @@
 .sea { position: absolute; inset: 0; clip-path: inset(80% 0 0 0); }
 .sea.back { background: #3fc48d; }
 .sea.front { background: linear-gradient(#0a8f62 30%, #04603f); }
-.sea b, .rain b { position: absolute; display: grid; place-items: center; border-radius: 50%; font-weight: 800; line-height: 1; }
+.sea b, .gift b { position: absolute; display: grid; place-items: center; border-radius: 50%; font-weight: 800; line-height: 1; }
 .sea b { width: 46px; height: 46px; font-size: 19px; color: #7a4f00; background: #f4c537; box-shadow: inset 0 0 0 3px #d9a520; }
 .sea b:nth-child(3n) { scale: 0.62; rotate: 14deg; }
 .sea b:nth-child(2n) { rotate: -12deg; }
@@ -23,9 +23,10 @@
 @keyframes blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(0.1); } }
 .storm { position: absolute; width: 62%; left: 14%; bottom: 96%; animation: storm 0.75s both; }
 @keyframes storm { 0% { transform: translateY(-60px); opacity: 0; } 30% { transform: none; opacity: 1; } 45% { transform: translateX(-7px); } 60% { transform: translateX(7px); } 75% { transform: none; } }
-.rain { position: absolute; inset: 0 8% 0 50%; }
-.rain b { top: -50px; width: 40px; height: 40px; font-size: 18px; background: #ffd84d; color: #8a5a00; animation: fall 0.62s cubic-bezier(0.5, 0, 0.9, 0.6) both; }
-@keyframes fall { to { transform: translateY(62vh) rotate(200deg); } }
+.gift b { left: 34%; top: -30%; width: 34px; height: 34px; font-size: 16px; background: #ffd84d; color: #7a4f00; box-shadow: inset 0 0 0 3px #d9a520; animation: gift 0.5s cubic-bezier(0.5, 0, 0.9, 0.6) both; }
+.gift b:nth-child(2) { left: 52%; }
+.gift b:nth-child(3) { left: 22%; }
+@keyframes gift { 0% { transform: translateY(-30px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(150px); } }
 @media (max-width: 699px) {
   /* Words fill the top of a phone, so keep the sky behind them clear. */
   .sun { width: 84px; left: calc(86% + var(--sun) * 8%); }
@@ -33,3 +34,5 @@
   .cloud.two { top: 58%; }
   .cloud.three { top: 52%; }
 }
+.cap { transform-origin: 91px 40px; animation: cap 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
+@keyframes cap { from { transform: translateY(-46px) rotate(-24deg); opacity: 0; } }

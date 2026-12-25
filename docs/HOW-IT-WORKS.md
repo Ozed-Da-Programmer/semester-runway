@@ -27,7 +27,7 @@ If the balance drops below zero at the end of any week, that semester counts as 
 You are a student in a paper boat. The sea is your money.
 
 - **Questions.** Six short ones, one per screen. The sea moves as you answer. This part is simple arithmetic ("on paper"), not the simulation, and it leaves out late money and surprises.
-- **Voyage.** One real semester out of the 1,000, week by week. If any run out, we pick one that runs out in the usual week, and label it "a hard one". Running out leaves the boat on the sand.
+- **Voyage.** One real semester out of the 1,000, week by week. If any run out, we pick one that runs out in the usual week, and label it "a hard one". Running out leaves the boat on the sand. Reaching the end earns the student a graduation cap. So does any plan at 10 in 100 or lower.
 - **Answer.** 100 of the 1,000 semesters as small boats. They are picked so the number aground always equals the number in the headline. Those aground are kept together, because studies found that scattered ones make a risk look bigger than it is.
 - **Best plan, fees, your plan.** One decision per screen. Each choice reruns the 1,000 semesters, and the sea and the student's face change with the risk.
 

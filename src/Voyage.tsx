@@ -38,10 +38,10 @@ export function Voyage({ result, onDone }: { result: Result; onDone: () => void 
       sky: dry ? '#e8d9c3' : SKIES[Math.min(4, Math.floor((week / plan.weeks) * 5))]!,
       level: dry ? 0 : 0.03 + (now / top) * FULL,
       sun: week / plan.weeks,
-      mood: dry ? 'stuck' : now / top < 0.28 || has('surprise') || has('late') ? 'worried' : 'happy',
+      mood: dry ? 'stuck' : ended ? 'proud' : now / top < 0.28 || has('surprise') || has('late') ? 'worried' : 'happy',
       weather,
     });
-  }, [week, dry, events, plan, show, story, top]);
+  }, [week, dry, ended, events, plan, show, story, top]);
 
   useEffect(() => {
     const at = (w: number) => Math.max(0, w === 0 ? plan.start : story.path[w - 1]!);
@@ -70,6 +70,9 @@ export function Voyage({ result, onDone }: { result: Result; onDone: () => void 
       <div className="log">
         <p className="week">{week === 0 ? 'You set off' : `Week ${week} of ${plan.weeks}`}</p>
         <p className="which">{story.runsOut ? '1 of 1,000 possible semesters. A hard one.' : '1 of 1,000 possible semesters. A typical one.'}</p>
+        <div className="track" aria-hidden="true">
+          {Array.from({ length: plan.weeks }, (_, i) => <i key={i} className={i < week ? 'done' : dry ? 'missed' : ''} />)}
+        </div>
         <p className="balance" ref={balance} style={{ '--chars': money(top).length } as React.CSSProperties} />
         {ended ? (
           <p className="verdict">

@@ -106,6 +106,10 @@ input[type='range']::-moz-range-thumb { width: 26px; height: 26px; border-radius
 /* The voyage */
 .voyage { position: relative; min-height: 100dvh; padding: clamp(20px, 5vh, 56px) clamp(16px, 5vw, 72px); }
 .week { font-size: 22px; font-weight: 750; }
+.track { display: flex; gap: 4px; max-width: 480px; margin-bottom: 14px; }
+.track i { flex: 1; height: 10px; border-radius: 5px; background: #ffffffa6; transition: background-color 0.3s; }
+.track i.done { background: var(--ink); }
+.track i.missed { background: var(--bad); }
 .balance { font-size: min(clamp(60px, 11vw, 150px), calc(150vw / var(--chars))); line-height: 0.95; font-weight: 850; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .log ul { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; max-width: 620px; }
 .log li { background: #fff; border-radius: 14px; padding: 8px 14px; display: flex; gap: 10px; animation: pop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.5) both; }
@@ -191,6 +195,8 @@ details .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin
   .welcome .actions { gap: 10px; }
   .welcome .actions button { min-height: 52px; padding: 8px 18px; font-size: 18px; }
 }
+/* Very long balances must not reach the boat. */
+@media (min-width: 700px) { .balance { font-size: min(clamp(60px, 11vw, 150px), calc(92vw / var(--chars))); } }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation: none !important; transition: none !important; }
 }

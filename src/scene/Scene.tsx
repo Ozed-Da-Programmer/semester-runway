@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Boat, type Mood } from './Boat';
 import './scene.css';
-import { useWater, type Water } from './water';
+import { calmMotion, useWater, type Water } from './water';
 
 export type Weather = { kind: 'coins' | 'storm'; id: number } | null;
 
@@ -28,10 +28,10 @@ export function useView({ sky, level, sun, mood }: View) {
   useEffect(() => show({ sky, level, sun, mood }), [show, sky, level, sun, mood]);
 }
 
-const COINS = [[6, 72], [15, 90], [24, 78], [33, 93], [41, 70], [50, 86], [59, 95], [66, 76], [77, 90], [86, 80], [94, 94], [10, 60], [46, 57], [71, 62], [90, 64], [29, 63]];
+const COINS = [[7, 80], [22, 91], [37, 76], [49, 93], [61, 83], [80, 92], [92, 79], [71, 72]];
 
 /** Money from everywhere, floating in the sea on the first screen. */
-const WORLD = ['$', '₦', '€', '₹', '£', '¥', 'R$', '₵', '₩', '₱', 'R', '₺', '₫', 'KSh', '฿', '₴'];
+const WORLD = ['₦', '€', '₹', '£', '¥', 'R$', '₩', '$'];
 const size = (s: string) => ({ fontSize: s.length > 2 ? 13 : s.length > 1 ? 16 : undefined });
 
 /** One world shared by every screen: sky, sun, sand, sea and the boat. */
@@ -53,6 +53,12 @@ export function Scene({ symbol, world, children }: { symbol: string; world: bool
   }), [water]);
 
   const { sun, weather } = view;
+  // The boat dips as the coins land in it.
+  useEffect(() => {
+    if (weather?.kind !== 'coins' || calmMotion()) return;
+    root.current!.querySelector('.boat')!.animate(
+      { transform: ['none', 'translateY(9px)', 'translateY(-5px)', 'none'] }, { duration: 520, delay: 380, easing: 'ease-out' });
+  }, [weather]);
   return (
     <StageContext value={stage}>
       <div className="scene" ref={root} aria-hidden="true" style={{ backgroundColor: view.sky }}>
@@ -70,13 +76,13 @@ export function Scene({ symbol, world, children }: { symbol: string; world: bool
               <path d="M82 62 62 88h14l-8 20 26-30H80l10-16z" fill="#ffd84d" />
             </svg>
           )}
+          {weather?.kind === 'coins' && (
+            <div className="gift" key={weather.id}>
+              {[0, 1, 2].map((i) => <b key={i} style={{ animationDelay: `${i * 130}ms`, ...size(symbol) }}>{symbol}</b>)}
+            </div>
+          )}
           <Boat symbol={symbol} mood={view.mood} />
         </div>
-        {weather?.kind === 'coins' && (
-          <div className="rain" key={weather.id}>
-            {Array.from({ length: 12 }, (_, i) => <b key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 6) * 55}ms`, ...size(symbol) }}>{symbol}</b>)}
-          </div>
-        )}
         <div className="sea front" data-sea="front">
           {COINS.map(([x, y], i) => {
             const sign = world ? WORLD[i]! : symbol;

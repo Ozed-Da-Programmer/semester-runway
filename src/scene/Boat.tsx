@@ -1,7 +1,8 @@
-export type Mood = 'happy' | 'worried' | 'stuck';
+export type Mood = 'happy' | 'proud' | 'worried' | 'stuck';
 
 const MOUTH: Record<Mood, string> = {
   happy: 'M82 66q9 10 18 0',
+  proud: 'M81 65q10 13 20 0',
   worried: 'M84 69h14',
   stuck: 'M83 72q8-8 16 0',
 };
@@ -9,7 +10,7 @@ const MOUTH: Record<Mood, string> = {
 /** A student in a paper boat folded from a banknote in their own currency. */
 export function Boat({ symbol, mood }: { symbol: string; mood: Mood }) {
   return (
-    <svg viewBox="0 0 240 180" className={`boat ${mood}`} aria-hidden="true">
+    <svg viewBox="0 0 240 180" className={`boat ${mood === 'proud' ? 'happy' : mood}`} aria-hidden="true">
       {/* sail */}
       <path d="M134 14 196 112H92z" fill="#f3fff4" />
       <path d="M134 14 196 112h-62z" fill="#c4ebcf" />
@@ -29,8 +30,16 @@ export function Boat({ symbol, mood }: { symbol: string; mood: Mood }) {
       <g className="eyes" fill="#1d1512">
         <circle cx="83" cy="55" r="2.900" /><circle cx="100" cy="55" r="2.900" />
       </g>
-      {mood !== 'happy' && <path d="M77 49l8-4M106 49l-8-4" stroke="#1d1512" strokeWidth="2.500" strokeLinecap="round" transform="translate(0 -1)" />}
+      {(mood === 'worried' || mood === 'stuck') && <path d="M77 49l8-4M106 49l-8-4" stroke="#1d1512" strokeWidth="2.500" strokeLinecap="round" transform="translate(0 -1)" />}
       <path d={MOUTH[mood]} stroke="#1d1512" strokeWidth="3" fill="none" strokeLinecap="round" />
+      {mood === 'proud' && (
+        <g className="cap">
+          <path d="M72 32v10q19 8 38 0V32z" fill="#2a3a8f" />
+          <path d="M55 29 91 14l36 15-36 15z" fill="#1a2350" />
+          <path d="M91 29l25 5v15" fill="none" stroke="#ffd84d" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="116" cy="51" r="4" fill="#ffd84d" />
+        </g>
+      )}
       {/* hull */}
       <path d="M6 88 70 116h100l64-28-40 84H46z" fill="#e3f9e6" />
       <path d="M6 88 70 116 46 172zM234 88l-64 28 24 56z" fill="#b5e3c3" />

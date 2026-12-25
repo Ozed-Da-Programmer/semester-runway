@@ -49,7 +49,7 @@ export function Results({ saved, base, at, setAt, setDetails, onEdit, onReplay }
   useView({
     sky: risk <= TARGET ? '#8ad2ff' : risk < 0.5 ? '#ffc27a' : '#ff9f7c',
     level: 0.05 + (1 - risk) * 0.27, sun: risk <= TARGET ? 0.75 : 0.9,
-    mood: risk <= TARGET ? 'happy' : risk < 0.9 ? 'worried' : 'stuck',
+    mood: risk <= TARGET ? 'proud' : risk < 0.9 ? 'worried' : 'stuck',
   });
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => { title.current?.focus({ preventScroll: true }); scrollTo(0, 0); }, [page]);
