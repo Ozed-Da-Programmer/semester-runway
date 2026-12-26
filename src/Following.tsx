@@ -23,10 +23,12 @@ export function Following({ trip, onChange, onLeave, onStop }: Props) {
   const [balance, setBalance] = useState(0);
   const [done, setDone] = useState(Math.min(plan.weeks, Math.max(today, last.done + 1)));
   const finished = last.done >= plan.weeks;
-  const { output } = useJob('checkin', useMemo(() => (finished ? null : { plan, done: last.done, balance: last.balance }), [finished, plan, last.done, last.balance]));
+  const { output: latest, fresh } = useJob('checkin', useMemo(() => (finished ? null : { plan, done: last.done, balance: last.balance }), [finished, plan, last.done, last.balance]));
 
+  // Never show the last check-in's number next to the new one.
+  const output = fresh ? latest : null;
   const top = Math.max(1, plan.start, ...checks.map((c) => c.balance));
-  const risk = output?.risk ?? 0, safe = output?.safe ?? null;
+  const risk = latest?.risk ?? 0, safe = latest ? latest.safe : 0;
   useView({
     sky: finished || risk <= TARGET ? '#8ad2ff' : risk < 0.5 ? '#ffc27a' : '#ff9f7c',
     level: 0.05 + Math.min(1, last.balance / top) * 0.27, sun: last.done / plan.weeks, near: last.done / plan.weeks,

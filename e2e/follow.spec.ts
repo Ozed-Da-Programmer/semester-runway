@@ -51,9 +51,16 @@ test('follows a plan with a weekly check-in', async ({ page }) => {
   await expect(page.getByRole('slider')).toHaveValue('3');
   await page.getByLabel('Money you have now').fill('55000');
   await shot(page, 'f4-ask');
+  await page.evaluate(() => {
+    const seen: string[] = ((window as unknown as { seen: string[] }).seen = []);
+    new MutationObserver(() => seen.push(document.querySelector('h1')?.textContent ?? '')).observe(document.body, { subtree: true, childList: true, characterData: true });
+  });
   await press(page, 'Check in');
   await expect(page.getByText('less than this plan usually has by now')).toBeVisible();
   await expect(page.getByText('Your plan was ₦15,000.')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Keep to ₦12,000 a week');
+  // The old number never flashes up first.
+  expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).not.toContain('Keep to ₦15,000 a week');
   await shot(page, 'f5-behind');
 
   await press(page, 'Check in again');
