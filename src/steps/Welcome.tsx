@@ -12,6 +12,9 @@ interface Props {
   onSailor: (s: Sailor) => void;
   code: string;
   onCurrency: (code: string) => void;
+  /** True when a plan is being followed. */
+  following: boolean;
+  onFollow: () => void;
   mine: boolean;
   onStart: () => void;
   onContinue: () => void;
@@ -19,7 +22,7 @@ interface Props {
 }
 const VIEW: View = { sky: '#ffcb45', level: 0.24, sun: 0.5, mood: 'happy' };
 
-export function Welcome({ sailor, onSailor, code, onCurrency, mine, onStart, onContinue, onExample }: Props) {
+export function Welcome({ sailor, onSailor, code, onCurrency, following, onFollow, mine, onStart, onContinue, onExample }: Props) {
   // On a phone the words need more room, so the sea starts lower.
   const view = useMemo(() => ({ ...VIEW, level: innerWidth < 700 ? 0.15 : VIEW.level }), []);
   useView(view);
@@ -58,7 +61,9 @@ export function Welcome({ sailor, onSailor, code, onCurrency, mine, onStart, onC
           <p>{names.of(code)}</p>
         </fieldset>
         <div className="actions">
-          {mine
+          {following
+            ? <><button className="primary" onClick={onFollow}>Open my plan</button><button className="light" onClick={mine ? onContinue : onStart}>{mine ? 'Edit my numbers' : 'Start my semester'}</button></>
+            : mine
             ? <><button className="primary" onClick={onContinue}>Continue with my numbers</button><button className="light" onClick={onStart}>Start over</button></>
             : <><button className="primary" onClick={onStart}>Start my semester</button><button className="light" onClick={onExample}>Watch an example{code in SCALE ? '' : ' in US dollars'}</button></>}
         </div>

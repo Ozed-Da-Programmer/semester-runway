@@ -16,6 +16,8 @@ These show the example student built into the app, not a real person.
 - **Make it you.** Choose your sailor's skin, hair and top, then sail for the campus island. There is optional sound too.
 - **See the real risk.** 1,000 possible semesters, shown as 100 boats you can count.
 - **Find your best plan.** Tests 189 mixes of spending, work and fee payments, and picks the easiest safe one.
+- **Sail the same hard semester again.** With your plan switched on, and the same luck as before.
+- **Follow it every week.** One safe spending number, updated by a quick check-in, with a calendar reminder.
 - **Compare ways to pay school fees.** At once, in parts, by borrowing or by working, with the full cost of each.
 - **Share your result.** A picture to post or send, made on your device, with no money amounts on it.
 - **Works in any currency, no sign-up.** It guesses yours from your device's clock, and one tap changes it. Your numbers never leave your device.

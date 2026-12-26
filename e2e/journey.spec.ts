@@ -82,6 +82,7 @@ test('goes from the answer to a plan, step by step', async ({ page }) => {
   await press(page, 'See my plan');
   await expect(answer(page)).toHaveText('Your plan moves you from 31 to 12 of 100');
   await shot(page, 'v11-final');
+  await page.getByText('Adjust my plan').click();
   await press(page, 'Undo all changes');
   await expect(answer(page)).toHaveText('Now try your own plan');
 });
@@ -158,6 +159,7 @@ test('makes a picture to share, and saves it', async ({ page }) => {
   await press(page, /^Without working/);
   await press(page, 'Compare ways to pay fees');
   await press(page, 'See my plan');
+  await page.getByText('Adjust my plan').click();
   await page.getByRole('switch').check();
   await press(page, 'Share my result');
   await expect(page.getByRole('img', { name: /^My plan cuts my risk/ })).toBeVisible(slow);

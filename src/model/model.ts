@@ -121,21 +121,26 @@ export interface Story {
  * Picks one real semester from the 1,000 to play on screen: one that runs out in
  * the usual week, or, if none run out, the one that ends in the middle.
  */
-export function pickStory(p: Plan, paths: number[][], outWeek: number | null): Story {
-  let index: number;
+export function storyIndex(paths: number[][], outWeek: number | null): number {
   if (outWeek !== null) {
     const outAt = paths.map((path) => path.findIndex((b) => b < 0) + 1);
     const nearest = Math.min(...outAt.filter(Boolean).map((w) => Math.abs(w - outWeek)));
-    index = outAt.findIndex((w) => w > 0 && Math.abs(w - outWeek) === nearest);
-  } else {
-    const byEnd = paths.map((path, i) => [path[path.length - 1]!, i] as const).sort((a, b) => a[0] - b[0]);
-    index = byEnd[Math.floor(byEnd.length / 2)]![1];
+    return outAt.findIndex((w) => w > 0 && Math.abs(w - outWeek) === nearest);
   }
+  const byEnd = paths.map((path, i) => [path[path.length - 1]!, i] as const).sort((a, b) => a[0] - b[0]);
+  return byEnd[Math.floor(byEnd.length / 2)]![1];
+}
+
+/** Tells one of the 1,000 semesters. The same index has the same luck, whatever the plan. */
+export function tellStory(p: Plan, index: number): Story {
   const rand = makeRandom(211), events: MoneyEvent[] = [];
   for (let i = 0; i < index; i++) oneSemester(p, rand);
   const path = oneSemester(p, rand, (e) => events.push(e));
-  return { runsOut: outWeek !== null, path, events };
+  return { runsOut: path.some((b) => b < 0), path, events };
 }
+
+export const pickStory = (p: Plan, paths: number[][], outWeek: number | null): Story =>
+  tellStory(p, storyIndex(paths, outWeek));
 
 export function quantile(sorted: number[], q: number): number {
   const i = (sorted.length - 1) * q, lo = Math.floor(i), hi = Math.ceil(i);

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { moneyIn, MoneyContext, coinOf } from './format';
-import { NO_MOVES } from './model/choices';
+import { feeTotal, NO_MOVES, type Moves } from './model/choices';
 import { exampleFor } from './model/currency';
 import { Results } from './results/Results';
 import { blank, example, forget, load, save, type Saved } from './saved';
@@ -9,11 +9,13 @@ import { Scene } from './scene/Scene';
 import { calmMotion } from './scene/water';
 import { Questions } from './steps/Questions';
 import { Welcome } from './steps/Welcome';
+import { Following } from './Following';
+import { loadTrip, saveTrip, startTrip, type Trip } from './trip';
 import { Voyage } from './Voyage';
 import { useJob } from './worker/useJob';
 
 interface Place {
-  screen: 'welcome' | 'ask' | 'sail' | 'results';
+  screen: 'welcome' | 'ask' | 'sail' | 'again' | 'results' | 'follow';
   at: number;
 }
 const HOME: Place = { screen: 'welcome', at: 0 };
@@ -37,31 +39,43 @@ function usePlace(): [Place, (screen: Place['screen'], at?: number) => void] {
 export function App() {
   const [saved, setSaved] = useState<Saved>(load);
   const [sailor, setSailor] = useState<Sailor>(loadSailor);
+  const [moves, setMoves] = useState<Moves>(NO_MOVES);
+  const [trip, setTrip] = useState<Trip | null>(loadTrip);
   const [{ screen, at }, go] = usePlace();
   const { details: d, code } = saved;
   const { output: base, fresh, failed } = useJob('simulate', useMemo(() => ({ d, m: NO_MOVES }), [d]));
-  const money = useMemo(() => moneyIn(code), [code]);
+  const again = useJob('replay', useMemo(() => (screen === 'again' ? { d, m: moves } : null), [screen, d, moves]));
+  // A plan being followed keeps its own currency.
+  const shown = trip && screen === 'follow' ? trip.code : code;
+  const money = useMemo(() => moneyIn(shown), [shown]);
   useEffect(() => save(saved), [saved]);
+  useEffect(() => saveTrip(trip), [trip]);
   useEffect(() => saveSailor(sailor), [sailor]);
 
-  const setSail = () => go(calmMotion() ? 'results' : 'sail');
+  const setSail = () => { setMoves(NO_MOVES); go(calmMotion() ? 'results' : 'sail'); };
   const update = (next: Saved) => setSaved(next.code === code ? next
     // A new currency needs a new guess at hourly pay. The student's own numbers stay.
     : { ...next, details: { ...next.details, pay: exampleFor(next.code)?.pay ?? 0 } });
 
   return (
     <MoneyContext value={money}>
-      <Scene symbol={coinOf(code)} world={screen === 'welcome'} sailor={sailor}>
+      <Scene symbol={coinOf(shown)} world={screen === 'welcome'} sailor={sailor}>
         {failed && <p className="oops" role="alert">The simulation could not start. Please reload the page.</p>}
         {screen === 'welcome' && (
-          <Welcome code={code} sailor={sailor} onSailor={setSailor} onCurrency={(next) => update({ ...saved, code: next })} mine={saved.mine && d.plan.weekly > 0} onContinue={() => go('ask', 0)}
+          <Welcome code={code} sailor={sailor} onSailor={setSailor} onCurrency={(next) => update({ ...saved, code: next })} following={!!trip} onFollow={() => go('follow')} mine={saved.mine && d.plan.weekly > 0} onContinue={() => go('ask', 0)}
             onStart={() => { forget(); setSaved(blank(code)); go('ask', 0); }}
             onExample={() => { setSaved(example(code)); setSail(); }} />
         )}
         {screen === 'ask' && <Questions saved={saved} at={at} setAt={(n) => go('ask', n)} setSaved={update} onLeave={() => go('welcome')} onDone={setSail} />}
-        {screen === 'sail' && base && fresh && <Voyage result={base} onDone={() => go('results')} />}
+        {screen === 'sail' && base && fresh && <Voyage story={base.story} plan={base.plan} onDone={() => go('results')}
+          which={base.story.runsOut ? '1 of 1,000 possible semesters. A hard one.' : '1 of 1,000 possible semesters. A typical one.'} />}
+        {screen === 'again' && again.output && again.fresh && <Voyage story={again.output.story} plan={again.output.plan} onDone={() => go('results', d.fees.amount > 0 ? 3 : 2)}
+          owed={moves.feeWay === 'loan' ? feeTotal(d, 'loan') : 0}
+          which={again.output.hardBefore ? 'The same hard semester, now with your plan.' : 'The same semester, now with your plan.'} />}
+        {screen === 'follow' && trip && <Following trip={trip} onChange={setTrip} onLeave={() => go('welcome')} onStop={() => { setTrip(null); go('welcome'); }} />}
         {screen === 'results' && base && (
-          <Results saved={saved} base={base} at={at} setAt={(n) => go('results', n)}
+          <Results saved={saved} base={base} moves={moves} setMoves={setMoves}
+            onSailPlan={calmMotion() ? undefined : () => go('again')} onFollow={(plan, steps) => { setTrip(startTrip(code, plan, steps)); go('follow'); }} at={at} setAt={(n) => go('results', n)}
             setDetails={(part) => setSaved({ ...saved, details: { ...d, ...part } })}
             onEdit={() => go('ask', 0)} onReplay={() => go('sail')} />
         )}

@@ -43,6 +43,16 @@ That is 9 x 7 x 3 = 189 plans, each tested on the same 1,000 semesters. A plan i
 
 It is fast because all the random numbers are drawn once and reused for every plan. A test checks that this shortcut gives exactly the same risk as the full simulation.
 
+## Sailing again with your plan
+
+Every semester has its own fixed random numbers, so we can replay **the same one** with the plan switched on. Late allowances and surprise costs happen in the same weeks as before. Nothing is staged: if the plan would not have saved that semester, the boat still runs aground. A test checks that the easiest plan does rescue the example semester in all 53 currencies that have example numbers.
+
+## The weekly number and check-in
+
+"Keep to" is the most you can spend each week while staying at 10 in 100 or lower, rounded down. It is never shown higher than your own plan. At a check-in you type what you have left. The app drops the finished weeks, starts again from your real balance and finds the number again. "Usually has by now" means the middle result of the 1,000 semesters at that week.
+
+If an allowance is due but has not arrived, the app does not know that, so leave it out and check in again when it lands. The reminder is a calendar file made on the device. It holds the site's link and no amounts of money.
+
 ## Ways to pay fees
 
 - **At once:** the full fee leaves in the week it is due.
@@ -72,6 +82,7 @@ The surface is a row of 28 points joined by springs. A payment pushes some point
 - `src/model/clean.ts`: makes typed-in numbers safe
 - `src/model/fast.ts`: the quick version used to compare many plans
 - `src/model/choices.ts`: school fees, choices and the plan finder
+- `src/model/checkin.ts`, `src/trip.ts`, `src/Following.tsx`: following a plan week by week
 - `src/model/currency.ts`: currencies and example numbers
 - `src/scene/`: the sky, the sea and the boat
 - `src/steps/`, `src/Voyage.tsx`, `src/results/`: the questions, the voyage and the results

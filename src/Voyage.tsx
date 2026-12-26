@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMoney } from './format';
-import type { MoneyEvent } from './model/model';
+import type { MoneyEvent, Plan, Story } from './model/model';
 import { SoundButton } from './scene/SoundButton';
 import { useStage, type Weather } from './scene/Scene';
-import type { Result } from './worker/sim.worker';
 
 const WEEK_MS = 900;
 const MOVE_MS = 560;
@@ -16,9 +15,18 @@ const LABEL: Record<MoneyEvent['kind'], string> = {
 };
 const SKIES = ['#ffd976', '#a5e0ff', '#8ad2ff', '#ffc27a', '#ff9f7c'];
 
+interface Props {
+  story: Story;
+  plan: Plan;
+  /** Which semester this is, in a few words. */
+  which: string;
+  /** Loan still to repay after the semester. */
+  owed?: number;
+  onDone: () => void;
+}
+
 /** Sails one real semester out of the 1,000, week by week. */
-export function Voyage({ result, onDone }: { result: Result; onDone: () => void }) {
-  const { story, plan } = result;
+export function Voyage({ story, plan, which, owed = 0, onDone }: Props) {
   const money = useMoney(), { show } = useStage();
   const balance = useRef<HTMLParagraphElement>(null);
   const [week, setWeek] = useState(0);
@@ -71,14 +79,14 @@ export function Voyage({ result, onDone }: { result: Result; onDone: () => void 
       <h1 className="hidden">Sailing one possible semester</h1>
       <div className="log">
         <p className="week">{week === 0 ? 'You set off' : `Week ${week} of ${plan.weeks}`}</p>
-        <p className="which">{story.runsOut ? '1 of 1,000 possible semesters. A hard one.' : '1 of 1,000 possible semesters. A typical one.'}</p>
+        <p className="which">{which}</p>
         <div className="track" aria-hidden="true">
           {Array.from({ length: plan.weeks }, (_, i) => <i key={i} className={i < week ? 'done' : dry ? 'missed' : ''} />)}
         </div>
         <p className="balance" ref={balance} style={{ '--chars': money(top).length } as React.CSSProperties} />
         {ended ? (
           <p className="verdict">
-            {story.runsOut ? `Out of money${left > 0 ? `, with ${left} ${left === 1 ? 'week' : 'weeks'} to go` : ' in the last week'}.` : 'You made it to the end!'}
+            {story.runsOut ? `Out of money${left > 0 ? `, with ${left} ${left === 1 ? 'week' : 'weeks'} to go` : ' in the last week'}.` : owed > 0 ? `You made it! You still owe ${money(owed)}.` : 'You made it to the end!'}
           </p>
         ) : (
           <ul key={week}>

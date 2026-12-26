@@ -12,11 +12,16 @@ import { Share } from './Share';
 interface Props {
   saved: Saved;
   base: Result;
+  moves: Moves;
+  setMoves: (m: Moves) => void;
   at: number;
   setAt: (n: number) => void;
   setDetails: (d: Partial<Details>) => void;
   onEdit: () => void;
   onReplay: () => void;
+  /** Sail the same semester with the plan. Missing when motion is turned off. */
+  onSailPlan?: () => void;
+  onFollow: (plan: Result['plan'], steps: string[]) => void;
 }
 type Page = 'answer' | 'plan' | 'fees' | 'final';
 
@@ -36,11 +41,11 @@ function useSteps(d: Details) {
 }
 
 /** The answer, then one decision at a time. The sea shows how safe you are. */
-export function Results({ saved, base, at, setAt, setDetails, onEdit, onReplay }: Props) {
+export function Results({ saved, base, moves, setMoves, at, setAt, setDetails, onEdit, onReplay, onSailPlan, onFollow }: Props) {
   const d = saved.details;
-  const [moves, setMoves] = useState<Moves>(NO_MOVES);
-  const change = (part: Partial<Moves>) => setMoves((m) => ({ ...m, ...part }));
-  const { output } = useJob('simulate', useMemo(() => ({ d, m: moves }), [d, moves]));
+  const change = (part: Partial<Moves>) => setMoves({ ...moves, ...part });
+  const changed = !same(moves, NO_MOVES) || moves.onTime;
+  const { output, fresh } = useJob('simulate', useMemo(() => ({ d, m: moves }), [d, moves]));
   const now = output ?? base;
   const pages: Page[] = d.fees.amount > 0 ? ['answer', 'plan', 'fees', 'final'] : ['answer', 'plan', 'final'];
   const page = pages[at] ?? 'answer', last = at === pages.length - 1;
@@ -52,6 +57,7 @@ export function Results({ saved, base, at, setAt, setDetails, onEdit, onReplay }
     near: risk <= TARGET ? 1 : 0.6 * (1 - risk),
     mood: risk <= TARGET ? 'proud' : risk < 0.9 ? 'worried' : 'stuck',
   });
+  const steps = useSteps(d);
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => { title.current?.focus({ preventScroll: true }); scrollTo(0, 0); }, [page]);
 
@@ -86,8 +92,13 @@ export function Results({ saved, base, at, setAt, setDetails, onEdit, onReplay }
           {page === 'final' && <Final saved={saved} now={now} before={before} moves={moves} change={change} reset={() => setMoves(NO_MOVES)} setDetails={setDetails} />}
           {!last && <button className="primary" onClick={() => setAt(at + 1)}>{nextLabel}</button>}
           {page === 'answer' && <Share className="plain" before={before} out={before} risk={base.risk} moves={NO_MOVES} />}
-          {last && <Share className="primary" before={before} out={out} risk={now.risk} moves={moves} />}
-          {last && <button className="plain" onClick={onEdit}>Edit my numbers</button>}
+          {last && changed && onSailPlan && <button className="primary" onClick={onSailPlan}>Sail again with my plan</button>}
+          {last && <button className={changed && onSailPlan ? 'second wide' : 'primary'} disabled={!fresh} onClick={() => onFollow(now.plan, steps({ ...moves, cut: 0 }))}>Follow this plan every week</button>}
+          {last && <div className="links">
+            <Share className="plain" before={before} out={out} risk={now.risk} moves={moves} />
+            {moves.feeWay === 'parts' && <AskSchool d={d} />}
+            <button className="plain" onClick={onEdit}>Edit my numbers</button>
+          </div>}
         </div>
         {last && <p className="small on-scene">These are estimates from the numbers you typed, not financial advice.</p>}
       </div>
@@ -180,6 +191,15 @@ function Fees({ saved, moves, onUse, setDetails }: { saved: Saved; moves: Moves;
   </>;
 }
 
+/** A polite message a student can send to ask for part payments. */
+function AskSchool({ d }: { d: Details }) {
+  const money = useMoney();
+  const [done, setDone] = useState(false);
+  const part = money(feeTotal(d, 'parts') / 3);
+  const text = `Good day. I am a student and I would like to ask if I can pay my school fees of ${money(d.fees.amount)} in 3 parts of ${part}. I would pay the first on the due date and the rest over the following weeks. Please let me know if this is possible and what I need to do. Thank you.`;
+  return <button className="plain" onClick={async () => { try { await navigator.clipboard.writeText(text); setDone(true); } catch { prompt('Copy this message', text); } }}>{done ? 'Message copied' : 'Copy a message to my school'}</button>;
+}
+
 interface FinalProps {
   saved: Saved;
   now: Result;
@@ -193,12 +213,17 @@ interface FinalProps {
 function Final({ saved, now, before, moves, change, reset, setDetails }: FinalProps) {
   const money = useMoney(), d = saved.details, todo = useSteps(d)(moves);
   const out = inHundred(now.risk), gap = roundUp(now.gap);
+  // Once there is a plan, the sliders step back.
+  const [open, setOpen] = useState(todo.length === 0);
   return <>
     <div className="compare" role="img" aria-label={`Before, ${before} of 100 run out. With this plan, ${out} of 100 run out.`}>
       <span>Before</span><i><u style={{ width: `${before}%` }} /></i><b>{before}</b>
       <span>Now</span><i><u style={{ width: `${out}%` }} /></i><b>{out}</b>
     </div>
     {todo.length > 0 && <ul className="todo">{todo.map((t) => <li key={t}>{t}</li>)}</ul>}
+    <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>Adjust my plan</summary>
+      <div className="adjust">
     <Slider label="Spend less" value={moves.cut} max={40} step={5} disabled={!d.plan.weekly}
       text={moves.cut ? `${moves.cut}%, ${money((d.plan.weekly * moves.cut) / 100)} a week` : 'No change'} onChange={(cut) => change({ cut })} />
     {d.pay > 0
@@ -214,5 +239,7 @@ function Final({ saved, now, before, moves, change, reset, setDetails }: FinalPr
       {gap > 0 ? <>Having <b>{money(gap)}</b> more today would bring this to about 10 of 100.</> : 'At 10 of 100 or lower, you have a good cushion.'}
     </p>
     {todo.length > 0 && <button className="plain" onClick={reset}>Undo all changes</button>}
+      </div>
+    </details>
   </>;
 }
