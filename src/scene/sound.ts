@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { compose } from './music';
+import { RATE, type Tune } from './music';
 
 /* Every sound is made here from tones and noise, so there are no audio files. */
 export type Sound = 'coin' | 'splash' | 'storm' | 'win' | 'lost';
@@ -12,7 +12,17 @@ export interface Setting {
 const KEY = 'semester-runway-volume', OLD_KEY = 'semester-runway-sound';
 /** Low on purpose: it should sit behind the app, not on top of it. */
 const QUIET: Setting = { volume: 0.4, muted: false };
-const MUSIC = 0.6;
+const MUSIC = 0.36;
+const TUNE: Tune = 'ukulele';
+
+function makeMusic(): Promise<Float32Array<ArrayBuffer>> {
+  const w = new Worker(new URL('./music.worker.ts', import.meta.url), { type: 'module' });
+  return new Promise<Float32Array<ArrayBuffer>>((done, failed) => {
+    w.onmessage = (e) => done(e.data);
+    w.onerror = failed;
+    w.postMessage(TUNE);
+  }).finally(() => w.terminate());
+}
 
 function load(): Setting {
   try {
@@ -50,12 +60,14 @@ function update() {
     out!.gain.setTargetAtTime(level(), audio.currentTime, 0.12);
     if (music === 'none') {
       music = 'making';
-      compose().then((loop) => {
+      makeMusic().then((tune) => {
+        const loop = audio!.createBuffer(1, tune.length, RATE);
+        loop.copyToChannel(tune, 0);
         const s = audio!.createBufferSource(), g = audio!.createGain(), t = audio!.currentTime;
         s.buffer = loop;
         s.loop = true;
         g.gain.setValueAtTime(0, t);
-        g.gain.linearRampToValueAtTime(MUSIC, t + 3);
+        g.gain.linearRampToValueAtTime(MUSIC, t + 1.5);
         s.connect(g).connect(out!);
         s.start();
         music = 'playing';
