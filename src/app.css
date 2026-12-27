@@ -187,6 +187,9 @@ details .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin
 .share-buttons .primary { flex: 1 0 100%; display: grid; place-items: center; text-decoration: none; }
 .share a.plain { display: grid; place-items: center; color: inherit; }
 .on-scene { display: inline-block; margin-top: 14px; padding: 8px 14px; border-radius: 14px; background: #fff; }
+/* Only seen if the wait is long enough to notice. */
+.waiting { position: relative; padding: clamp(20px, 5vh, 56px) clamp(16px, 5vw, 72px); font-size: 22px; font-weight: 750; animation: notice 0.3s 0.35s both; }
+@keyframes notice { from { opacity: 0; } }
 .oops { position: relative; background: #fff; padding: 20px; }
 
 .light { min-height: 58px; padding: 12px 24px; border-radius: 18px; background: #fff; font-size: 19px; font-weight: 700; }

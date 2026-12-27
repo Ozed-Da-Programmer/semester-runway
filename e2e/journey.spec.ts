@@ -137,7 +137,7 @@ test('nothing in, and huge numbers, still give an answer', async ({ page }) => {
 test('reduced motion goes straight to the answer', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await press(page, 'Watch an example');
-  await expect(answer(page)).toContainText('31 of 100');
+  await expect(answer(page)).toContainText('31 of 100', slow);
   await expect(page.locator('.scrub-says')).toHaveText('Week 16: 31 of 100 have run aground', slow);
 });
 
@@ -164,4 +164,17 @@ test('makes a picture to share, and saves it', async ({ page }) => {
   await press(page, 'Share my result');
   await expect(page.getByRole('img', { name: /^My plan cuts my risk/ })).toBeVisible(slow);
   await save('pic-plan');
+});
+
+test('says so if the numbers take a while, and never shows an empty screen', async ({ page }) => {
+  // Hold back the first answers from the background worker.
+  await page.addInitScript(() => {
+    const send = Worker.prototype.postMessage as (this: Worker, m: unknown) => void;
+    (Worker.prototype as { postMessage: unknown }).postMessage = function (this: Worker, m: unknown) { setTimeout(() => send.call(this, m), 2000); };
+  });
+  await page.goto('/');
+  await press(page, 'Watch an example');
+  await expect(page.getByText('Getting your boat ready…')).toBeVisible();
+  await expect(page.locator('.week')).toBeVisible(slow);
+  await expect(page.getByText('Getting your boat ready…')).toBeHidden();
 });

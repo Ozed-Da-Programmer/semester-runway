@@ -1,7 +1,7 @@
-import { compose, type Tune } from './music';
+import { compose } from './music';
 
 /** Works out the tune away from the screen, so nothing stutters. */
-onmessage = (e: MessageEvent<Tune>) => {
-  const tune = compose(e.data);
+onmessage = () => {
+  const tune = compose();
   postMessage(tune, { transfer: [tune.buffer] });
 };

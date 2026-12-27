@@ -70,7 +70,7 @@ The picture is drawn on the student's own device, so nothing is uploaded. It sho
 
 ## The sailor, the island and the sound
 
-The student can change how the sailor looks. The choice stays in this browser. The campus island gets closer each week, and on the results screens it is close when the plan is safe. Quiet music starts after the first tap, because browsers do not allow it sooner. It can be turned down or muted at any time, the choice is remembered, and it pauses when the page is hidden. The music is an original 16-bar loop written for this app in `src/scene/music.ts`. The other sounds are made from tones and noise in `src/scene/sound.ts`, so there are no audio files and nobody else's copyright.
+The student can change how the sailor looks. The choice stays in this browser. The campus island gets closer each week, and on the results screens it is close when the plan is safe. Quiet music starts after the first tap, because browsers do not allow it sooner. It can be turned down or muted at any time, the choice is remembered, and it pauses when the page is hidden. The music is an original 16-bar ukulele loop written for this app in `src/scene/music.ts`. The other sounds are made from tones and noise in `src/scene/sound.ts`, so there are no audio files and nobody else's copyright.
 
 ## The water
 

@@ -71,6 +71,9 @@ export function App() {
             onExample={() => { setSaved(example(code)); setSail(); }} />
         )}
         {screen === 'ask' && <Questions saved={saved} at={at} setAt={(n) => go('ask', n)} setSaved={update} onLeave={() => go('welcome')} onDone={setSail} />}
+        {!failed && ((screen === 'sail' && !(base && fresh)) || (screen === 'again' && !(again.output && again.fresh)) || (screen === 'results' && !base)) && (
+          <main className="waiting" role="status">Getting your boat ready…</main>
+        )}
         {screen === 'sail' && base && fresh && <Voyage story={base.story} plan={base.plan} onDone={() => go('results')}
           which={base.story.runsOut ? '1 of 1,000 possible semesters. A hard one.' : '1 of 1,000 possible semesters. A typical one.'} />}
         {screen === 'again' && again.output && again.fresh && <Voyage story={again.output.story} plan={again.output.plan} onDone={() => go('results', d.fees.amount > 0 ? 3 : 2)}

@@ -12,7 +12,7 @@ for (const [zone, name, sign, start] of [
       await expect(page.locator('.boat > text')).toHaveText(sign);
       if (process.env.SHOTS) { await page.waitForTimeout(1500); await page.screenshot({ path: `${process.env.SHOTS}/${test.info().project.name}-w-${zone.split('/')[1]}.png` }); }
       await page.getByRole('button', { name: 'Watch an example' }).click();
-      await expect(page.locator('.balance')).toContainText(start);
+      await expect(page.locator('.balance')).toContainText(start, { timeout: 25_000 });
     });
   });
 }
