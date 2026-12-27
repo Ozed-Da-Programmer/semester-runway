@@ -17,18 +17,55 @@ test('makes the sailor look like you, and remembers', async ({ page }) => {
   await expect(page.getByRole('radio', { name: 'Hijab' })).toBeChecked();
 });
 
-test('sound is off until asked for, and remembers', async ({ page }) => {
+test('music starts quietly after the first tap, and can be turned down or muted', async ({ page }) => {
   const problems: string[] = [];
   page.on('console', (m) => m.type() === 'error' && problems.push(m.text()));
   page.on('pageerror', (e) => problems.push(e.message));
+  // Listen to what really reaches the speakers.
+  await page.addInitScript(() => {
+    const connect = AudioNode.prototype.connect as (this: AudioNode, to: AudioNode) => AudioNode;
+    (AudioNode.prototype as { connect: unknown }).connect = function (this: AudioNode, to: AudioNode) {
+      if (to instanceof AudioDestinationNode && this.context instanceof AudioContext) {
+        const ear = this.context.createAnalyser();
+        connect.call(this, ear);
+        (window as unknown as { ear: AnalyserNode }).ear = ear;
+      }
+      return connect.call(this, to);
+    };
+  });
+  /** The loudest moment over half a second. */
+  const loudness = () => page.evaluate(async () => {
+    const ear = (window as unknown as { ear?: AnalyserNode }).ear;
+    if (!ear || ear.context.state !== 'running') return 0;
+    const d = new Float32Array(ear.fftSize);
+    let top = 0;
+    for (let i = 0; i < 25; i++) { ear.getFloatTimeDomainData(d); for (const x of d) top = Math.max(top, Math.abs(x)); await new Promise((r) => setTimeout(r, 20)); }
+    return top;
+  });
   await page.goto('/');
-  const sound = page.getByRole('button', { name: 'Sound' });
-  await expect(sound).toHaveAttribute('aria-pressed', 'false');
-  await sound.click();
-  await page.getByRole('button', { name: 'Watch an example' }).click();
-  await expect(page.locator('.week')).toHaveText('Week 4 of 16', { timeout: 25_000 });
+  expect(await loudness()).toBe(0);
+  await page.getByRole('radio', { name: 'Euro' }).check();
+  await expect.poll(loudness, { timeout: 25_000 }).toBeGreaterThan(0.005);
+  expect(await loudness()).toBeLessThan(0.2);
+
+  await page.getByRole('button', { name: 'Sound' }).click();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${test.info().project.name}-s2-sound.png` });
+  await page.getByRole('slider', { name: 'Volume' }).fill('10');
+  await expect.poll(loudness).toBeLessThan(0.02);
+  await page.getByRole('button', { name: 'Mute' }).click();
+  await expect.poll(loudness).toBe(0);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('slider', { name: 'Volume' })).toBeHidden();
+
   await page.reload();
-  await expect(sound).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Watch an example' }).click();
+  await page.waitForTimeout(1500);
+  expect(await loudness()).toBe(0);
+  const box = page.getByRole('button', { name: 'Sound, off' });
+  await box.click();
+  expect(await page.locator('.sound-panel').evaluate((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })).toBe(true);
+  await page.getByRole('button', { name: 'Turn on' }).click();
+  await expect(page.locator('.sound-panel output')).toHaveText('10%');
   expect(problems).toEqual([]);
 });
 
@@ -36,6 +73,8 @@ test('still works where sound is not available', async ({ page }) => {
   await page.addInitScript(() => { delete (window as { AudioContext?: unknown }).AudioContext; });
   await page.goto('/');
   await page.getByRole('button', { name: 'Sound' }).click();
+  await page.getByRole('button', { name: 'Mute' }).click();
+  await page.getByRole('button', { name: 'Turn on' }).click();
   await page.getByRole('button', { name: 'Start my semester' }).click();
   await expect(page.getByLabel('Money you have now')).toBeVisible();
 });

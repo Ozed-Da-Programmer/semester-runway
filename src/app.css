@@ -41,9 +41,13 @@ select.on { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .progress { display: flex; gap: 6px; flex: 1; max-width: 420px; }
 .progress i { flex: 1; height: 10px; border-radius: 5px; background: #ffffff8c; }
 .progress i.done { background: var(--ink); }
-.bar-end { margin-left: auto; display: flex; align-items: center; gap: 10px; flex: none; }
+.bar { position: relative; z-index: 4; }
+.bar-end { position: relative; margin-left: auto; display: flex; align-items: center; gap: 10px; flex: none; }
 .sound { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #fff; flex: none; }
-.sound[aria-pressed='true'] { background: var(--ink); color: #fff; }
+.sound.on { background: var(--ink); color: #fff; }
+/* Placed from the edge of the bar, so it always fits on the screen. */
+.sound-panel { position: absolute; top: 54px; right: 0; z-index: 5; width: 240px; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 16px 18px 18px; border-radius: 20px; background: #fff; font-weight: 700; font-size: 16px; box-shadow: 0 10px 30px #1a235040; }
+.sound-panel input, .sound-panel .second { grid-column: 1 / -1; }
 .my-sailor { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 16px 6px 8px; border-radius: 22px; background: #fff; font-weight: 700; font-size: 16px; }
 .my-sailor i { width: 28px; height: 28px; border-radius: 50%; border-top: 9px solid; }
 .swatches > div { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
@@ -143,7 +147,7 @@ input[type='range']::-moz-range-thumb { width: 26px; height: 26px; border-radius
 @keyframes pop { from { transform: scale(0.6); opacity: 0; } }
 .verdict { font-size: clamp(26px, 3.4vw, 42px); font-weight: 800; line-height: 1.1; margin-top: 14px; max-width: 15em; text-wrap: balance; animation: pop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.5) both; }
 .which { font-size: 16px; margin-bottom: 10px; max-width: calc(100% - 140px); }
-.voyage-end { position: absolute; top: clamp(16px, 4vh, 40px); right: clamp(16px, 5vw, 72px); display: flex; gap: 10px; }
+.voyage-end { position: absolute; z-index: 4; top: clamp(16px, 4vh, 40px); right: clamp(16px, 5vw, 72px); display: flex; gap: 10px; }
 .skip { background: #fff; border-radius: 22px; min-height: 44px; padding: 8px 20px; font-weight: 750; }
 
 /* Results */

@@ -13,7 +13,7 @@ Shows a student the chance their money runs out before the semester ends, when i
 These show the example student built into the app, not a real person.
 
 - **Sail your semester.** You are in a paper boat and the sea is your money. Answer six short questions, then see if you stay afloat.
-- **Make it you.** Choose your sailor's skin, hair and top, then sail for the campus island. There is optional sound too.
+- **Make it you.** Choose your sailor's skin, hair and top, then sail for the campus island. Quiet original music plays along, with a volume slider and mute.
 - **See the real risk.** 1,000 possible semesters, shown as 100 boats you can count.
 - **Find your best plan.** Tests 189 mixes of spending, work and fee payments, and picks the easiest safe one.
 - **Sail the same hard semester again.** With your plan switched on, and the same luck as before.
