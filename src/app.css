@@ -19,7 +19,10 @@ button { border: 0; background: none; padding: 0; cursor: pointer; touch-action:
 button:disabled { cursor: not-allowed; }
 b { font-weight: 750; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
-h1:focus-visible { outline: none; }
+h1:focus-visible, dialog:focus-visible { outline: none; }
+/* The same menu in every browser. */
+select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.500 1.500 6 6l4.500-4.500' fill='none' stroke='%231a2350' stroke-width='2.200' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important; background-repeat: no-repeat !important; background-position: right 14px center !important; background-size: 12px !important; padding-right: 34px !important; }
+select.on { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.500 1.500 6 6l4.500-4.500' fill='none' stroke='%23fff' stroke-width='2.200' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important; }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .small { font-size: 15px; color: var(--soft); }
 
@@ -197,6 +200,25 @@ details .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin
   .options { gap: 8px; }
   .options button { padding: 10px 16px; }
   .primary { min-height: 52px; }
+}
+/* Tablets held upright: keep the card high, so the boat shows below it. */
+@media (min-width: 700px) and (max-width: 1099px) and (min-height: 821px) {
+  .step-body { margin-block: 24px auto; }
+}
+/* A phone on its side. */
+@media (min-width: 560px) and (max-height: 500px) {
+  .bar { height: 52px; }
+  h1 { font-size: 32px; margin-bottom: 10px; }
+  .welcome h1 { font-size: 34px; margin-bottom: 6px; }
+  .welcome .step-body { margin-top: 0; padding-top: 0; }
+  .say { font-size: 16px; margin-bottom: 8px; max-width: none; }
+  .coins { margin-bottom: 8px; }
+  .coins legend { margin-bottom: 4px; font-size: 16px; }
+  .coins > p { margin-top: 2px; font-size: 15px; }
+  .coins span { width: 42px; height: 42px; font-size: 20px; }
+  .coins select { height: 42px; }
+  .welcome .actions button { min-height: 46px; padding: 6px 18px; font-size: 17px; }
+  .welcome .promise { margin-top: 10px; }
 }
 @media (max-width: 699px) {
   .step { padding-bottom: 20px; }

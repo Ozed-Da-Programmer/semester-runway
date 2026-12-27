@@ -34,7 +34,7 @@ function noise(c: AudioContext, long: number, loud: number, from: number, to: nu
   s.start();
 }
 const MAKE: Record<Sound, (c: AudioContext) => void> = {
-  coin: (c) => [0, 0.13, 0.26].forEach((t, i) => { tone(c, 1180 + i * 130, 0.38 + t, 0.09, 0.07); tone(c, 1760 + i * 190, 0.42 + t, 0.22, 0.06); }),
+  coin: (c) => [0.14, 0.32, 0.5].forEach((t, i) => { tone(c, 1180 + i * 130, 0.38 + t, 0.09, 0.07); tone(c, 1760 + i * 190, 0.42 + t, 0.22, 0.06); }),
   splash: (c) => noise(c, 0.42, 0.05, 1500, 260),
   storm: (c) => { noise(c, 1.1, 0.32, 420, 60); tone(c, 72, 0, 0.8, 0.16, 'triangle', 38); },
   win: (c) => [523, 659, 784, 1047].forEach((hz, i) => tone(c, hz, i * 0.12, i === 3 ? 0.7 : 0.24, 0.1, 'triangle')),
@@ -44,16 +44,18 @@ const MAKE: Record<Sound, (c: AudioContext) => void> = {
 export function play(sound: Sound) {
   // Browsers only allow sound after the first tap.
   if (!on || !navigator.userActivation?.hasBeenActive) return;
-  audio ??= new AudioContext();
-  void audio.resume();
-  MAKE[sound](audio);
+  try {
+    audio ??= new AudioContext();
+    audio.resume().catch(() => {});
+    MAKE[sound](audio);
+  } catch { /* No sound on this device. The app carries on without it. */ }
 }
 function setSound(next: boolean) {
   on = next;
   try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch { /* not remembered */ }
   listeners.forEach((f) => f());
   if (on) play('coin');
-  else void audio?.suspend();
+  else audio?.suspend().catch(() => {});
 }
 export function useSound(): [boolean, (on: boolean) => void] {
   return [useSyncExternalStore((f) => { listeners.add(f); return () => listeners.delete(f); }, () => on), setSound];

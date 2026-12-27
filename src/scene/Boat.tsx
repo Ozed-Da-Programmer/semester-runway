@@ -2,6 +2,9 @@ import type { Sailor } from './sailor';
 
 export type Mood = 'happy' | 'proud' | 'worried' | 'stuck';
 
+/** Milliseconds between coins, and how long each takes to land. Matches .fall in scene.css. */
+export const COIN_GAP = 180, COIN_FALL = 520;
+
 const MOUTH: Record<Mood, string> = {
   happy: 'M82 66q9 10 18 0',
   proud: 'M81 65q10 13 20 0',
@@ -10,7 +13,7 @@ const MOUTH: Record<Mood, string> = {
 };
 
 /** A student in a paper boat folded from a banknote in their own currency. */
-export function Boat({ symbol, mood, sailor }: { symbol: string; mood: Mood; sailor: Sailor }) {
+export function Boat({ symbol, mood, sailor, coins }: { symbol: string; mood: Mood; sailor: Sailor; coins?: number }) {
   const { skin, hair, colour, top } = sailor, hijab = hair === 'hijab';
   return (
     <svg viewBox="0 0 240 180" className={`boat ${mood === 'proud' ? 'happy' : mood}`} aria-hidden="true">
@@ -48,6 +51,21 @@ export function Boat({ symbol, mood, sailor }: { symbol: string; mood: Mood; sai
           <path d="M55 29 91 14l36 15-36 15z" fill="#1a2350" />
           <path d="M91 29l25 5v15" fill="none" stroke="#ffd84d" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
           <circle cx="116" cy="51" r="4" fill="#ffd84d" />
+        </g>
+      )}
+      {/* Coins sit between the student and the hull, so they really land inside. */}
+      {coins !== undefined && (
+        <g key={coins} className="gift">
+          {[0, 1, 2].map((i) => (
+            <g key={i} transform="translate(162 142)">
+              <g className="fall" style={{ animationDelay: `${i * COIN_GAP}ms` }}>
+                <g className="spin" style={{ animationDelay: `${i * COIN_GAP}ms` }}>
+                  <circle r="14" fill="#ffd84d" stroke="#d9a520" strokeWidth="3" />
+                  <text y="1" textAnchor="middle" dominantBaseline="central" fontSize={symbol.length > 2 ? 9 : symbol.length > 1 ? 12 : 16} fontWeight="800" fill="#7a4f00">{symbol}</text>
+                </g>
+              </g>
+            </g>
+          ))}
         </g>
       )}
       {/* hull */}

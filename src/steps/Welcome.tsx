@@ -24,9 +24,9 @@ const VIEW: View = { sky: '#ffcb45', level: 0.24, sun: 0.5, mood: 'happy' };
 
 export function Welcome({ sailor, onSailor, code, onCurrency, following, onFollow, mine, onStart, onContinue, onExample }: Props) {
   // On a phone the words need more room, so the sea starts lower.
-  const view = useMemo(() => ({ ...VIEW, level: innerWidth < 700 ? 0.15 : VIEW.level }), []);
+  const view = useMemo(() => ({ ...VIEW, level: innerHeight < 500 ? 0.07 : innerWidth < 700 ? 0.15 : VIEW.level }), []);
   useView(view);
-  const { show, water } = useStage();
+  const { show } = useStage();
   const picks = useRef(0);
   const names = useMemo(() => new Intl.DisplayNames(['en'], { type: 'currency' }), []);
   const coins = useMemo(() => [...new Set([guessCurrency(), ...POPULAR])].slice(0, 9), []);
@@ -35,7 +35,6 @@ export function Welcome({ sailor, onSailor, code, onCurrency, following, onFollo
     onCurrency(next);
     picks.current += 1;
     show({ ...view, weather: { kind: 'coins', id: picks.current } });
-    setTimeout(() => water.splash(0.72, 1.6), 480);
   };
 
   return (

@@ -6,6 +6,7 @@ const font = (size: number, weight = 850) => `${weight} ${size}px 'Gabarito Vari
 /** A drawing from the screen, such as the boat with the student's face as it is now. */
 async function imageOf(what: '.boat' | '.island', wide: number, high: number): Promise<HTMLImageElement> {
   const svg = document.querySelector(what)!.cloneNode(true) as SVGElement;
+  svg.querySelector('.gift')?.remove();
   svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
   svg.setAttribute('width', String(wide));
   svg.setAttribute('height', String(high));

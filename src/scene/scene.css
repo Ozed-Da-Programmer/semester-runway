@@ -16,7 +16,7 @@
 .island { display: block; width: 100%; overflow: visible; }
 .flag { transform-origin: 125px 32px; animation: flag 1.6s ease-in-out infinite alternate; }
 @keyframes flag { from { transform: skewY(-5deg); } to { transform: skewY(6deg); } }
-.sea-coins b, .gift b { position: absolute; display: grid; place-items: center; border-radius: 50%; font-weight: 800; line-height: 1; }
+.sea-coins b { position: absolute; display: grid; place-items: center; border-radius: 50%; font-weight: 800; line-height: 1; }
 .sea-coins b { width: 46px; height: 46px; font-size: 19px; color: #7a4f00; background: #f4c537; box-shadow: inset 0 0 0 3px #d9a520; }
 .sea-coins b:nth-child(3n) { scale: 0.62; rotate: 14deg; }
 .sea-coins b:nth-child(2n) { rotate: -12deg; }
@@ -29,10 +29,15 @@
 @keyframes blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(0.1); } }
 .storm { position: absolute; width: 62%; left: 14%; bottom: 96%; animation: storm 0.75s both; }
 @keyframes storm { 0% { transform: translateY(-60px); opacity: 0; } 30% { transform: none; opacity: 1; } 45% { transform: translateX(-7px); } 60% { transform: translateX(7px); } 75% { transform: none; } }
-.gift b { left: 34%; top: -30%; width: 34px; height: 34px; font-size: 16px; background: #ffd84d; color: #7a4f00; box-shadow: inset 0 0 0 3px #d9a520; animation: gift 0.5s cubic-bezier(0.5, 0, 0.9, 0.6) both; }
-.gift b:nth-child(2) { left: 52%; }
-.gift b:nth-child(3) { left: 22%; }
-@keyframes gift { 0% { transform: translateY(-30px); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(150px); } }
+/* A coin appears above the boat, hangs for a moment, then falls in behind the hull. */
+.fall { animation: fall 0.52s both; }
+.spin { animation: spin 0.52s linear both; }
+@keyframes fall {
+  0% { transform: translateY(-178px) scale(0); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+  28% { transform: translateY(-186px) scale(1); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.55); }
+  100% { transform: none; }
+}
+@keyframes spin { 0%, 28% { transform: scaleX(1); } 64% { transform: scaleX(0.4); } 100% { transform: scaleX(1); } }
 @media (max-width: 699px) {
   /* Words fill the top of a phone, so keep the sky behind them clear. */
   .sun { width: 84px; left: calc(86% + var(--sun) * 8%); }

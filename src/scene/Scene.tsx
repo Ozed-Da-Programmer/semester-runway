@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Boat, type Mood } from './Boat';
+import { Boat, COIN_FALL, COIN_GAP, type Mood } from './Boat';
 import { Island } from './Island';
 import type { Sailor } from './sailor';
 import './scene.css';
@@ -65,11 +65,13 @@ export function Scene({ symbol, world, sailor, children }: { symbol: string; wor
   }), [water]);
 
   const { sun, weather } = view;
-  // The boat dips as the coins land in it.
+  // The boat dips a little as each coin lands in it.
   useEffect(() => {
     if (weather?.kind !== 'coins' || calmMotion()) return;
-    root.current!.querySelector('.boat')!.animate(
-      { transform: ['none', 'translateY(9px)', 'translateY(-5px)', 'none'] }, { duration: 520, delay: 380, easing: 'ease-out' });
+    const dip = root.current!.querySelector('.boat')!.animate(
+      { transform: ['none', 'translateY(2.4%)', 'translateY(1%)', 'translateY(3%)', 'translateY(1.2%)', 'translateY(3.4%)', 'none'] },
+      { duration: COIN_GAP * 6, delay: COIN_FALL, easing: 'ease-in-out' });
+    return () => dip.cancel();
   }, [weather]);
   return (
     <StageContext value={stage}>
@@ -89,12 +91,7 @@ export function Scene({ symbol, world, sailor, children }: { symbol: string; wor
               <path d="M82 62 62 88h14l-8 20 26-30H80l10-16z" fill="#ffd84d" />
             </svg>
           )}
-          {weather?.kind === 'coins' && (
-            <div className="gift" key={weather.id}>
-              {[0, 1, 2].map((i) => <b key={i} style={{ animationDelay: `${i * 130}ms`, ...size(symbol) }}>{symbol}</b>)}
-            </div>
-          )}
-          <Boat symbol={symbol} mood={view.mood} sailor={sailor} />
+          <Boat symbol={symbol} mood={view.mood} sailor={sailor} coins={weather?.kind === 'coins' ? weather.id : undefined} />
         </div>
         <div className="sea front" data-part="front"><canvas className="waves" /></div>
         <div className="sea-coins" data-part="coins">

@@ -28,6 +28,7 @@ export function Share({ before, out, risk, moves, className }: Props) {
     setPicture(null);
     setSays('Drawing your picture…');
     dialog.current?.showModal();
+    dialog.current?.focus();
     try {
       const blob = await drawPicture(words, risk, link.replace(/^https?:\/\//, '').replace(/\/$/, ''));
       setPicture({ file: new File([blob], 'my-semester.png', { type: 'image/png' }), url: URL.createObjectURL(blob) });
@@ -55,7 +56,7 @@ export function Share({ before, out, risk, moves, className }: Props) {
 
   return <>
     <button className={className} onClick={open}>Share my result</button>
-    <dialog ref={dialog} className="share" aria-label="Share my result" onClick={(e) => { if (e.target === dialog.current) dialog.current.close(); }}>
+    <dialog ref={dialog} className="share" tabIndex={-1} aria-label="Share my result" onClick={(e) => { if (e.target === dialog.current) dialog.current.close(); }}>
       <div>
         {picture && <img src={picture.url} width="1080" height="1350" alt={`${words.headline.join(' ').trim()}. ${words.steps.join('. ')}`} />}
         <p className="small">Your money amounts are not on this picture.</p>

@@ -30,7 +30,9 @@ function usePlace(): [Place, (screen: Place['screen'], at?: number) => void] {
     return () => removeEventListener('popstate', back);
   }, []);
   return [place, (screen, at = 0) => {
-    history.pushState({ screen, at }, '');
+    // A voyage plays once, so Back skips over it.
+    const passing = place.screen === 'sail' || place.screen === 'again';
+    history[passing ? 'replaceState' : 'pushState']({ screen, at }, '');
     setPlace({ screen, at });
     scrollTo(0, 0);
   }];
@@ -41,7 +43,9 @@ export function App() {
   const [sailor, setSailor] = useState<Sailor>(loadSailor);
   const [moves, setMoves] = useState<Moves>(NO_MOVES);
   const [trip, setTrip] = useState<Trip | null>(loadTrip);
-  const [{ screen, at }, go] = usePlace();
+  const [place, go] = usePlace();
+  // Back can lead to a plan that is no longer followed.
+  const { screen, at } = place.screen === 'follow' && !trip ? HOME : place;
   const { details: d, code } = saved;
   const { output: base, fresh, failed } = useJob('simulate', useMemo(() => ({ d, m: NO_MOVES }), [d]));
   const again = useJob('replay', useMemo(() => (screen === 'again' ? { d, m: moves } : null), [screen, d, moves]));
