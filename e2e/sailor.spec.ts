@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test';
 
+// The example's answer depends on the currency, so pin the place.
+test.use({ timezoneId: 'Africa/Lagos' });
+
 test('makes the sailor look like you, and remembers', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Make it you' }).click();
