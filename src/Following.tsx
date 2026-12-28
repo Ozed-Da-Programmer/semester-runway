@@ -9,13 +9,12 @@ import { useJob } from './worker/useJob';
 interface Props {
   trip: Trip;
   onChange: (t: Trip) => void;
-  onLeave: () => void;
   onStop: () => void;
 }
 const weeksText = (n: number) => `${n} ${n === 1 ? 'week' : 'weeks'}`;
 
 /** Following a plan: one number to keep to, updated by a quick check-in each week. */
-export function Following({ trip, onChange, onLeave, onStop }: Props) {
+export function Following({ trip, onChange, onStop }: Props) {
   const money = useMoney(), { plan, checks } = trip;
   const last = checks[checks.length - 1] ?? { done: 0, balance: plan.start };
   const today = weeksDone(trip);
@@ -77,7 +76,7 @@ export function Following({ trip, onChange, onLeave, onStop }: Props) {
   const close = output ? Math.abs(change) < Math.max(1, plan.weekly * 0.1) : true;
   return (
     <main className="step">
-      <Bar onBack={onLeave} />
+      <Bar />
       <div className="step-body">
         <h1 ref={title} tabIndex={-1}>
           {finished ? <>You made it to the end!</>

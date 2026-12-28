@@ -6,7 +6,10 @@ export interface Saved {
   details: Details;
   /** False until the student types something of their own. */
   mine: boolean;
+  /** The furthest question reached, counting from 0. DONE once all are answered. */
+  step?: number;
 }
+export const DONE = 6;
 
 const KEY = 'semester-runway-2';
 
@@ -33,7 +36,7 @@ export function load(): Saved {
     const numbers = [plan.weeks, plan.start, plan.allow, plan.weekly, plan.late, plan.cv, plan.shockP, plan.shock, fees.amount, fees.week, pay, loanRate, partsCharge];
     new Intl.NumberFormat('en', { style: 'currency', currency: s.code });
     // Only a finished plan can be continued.
-    if (numbers.every(Number.isFinite) && Array.isArray(plan.costs) && plan.weekly > 0) return s;
+    if (numbers.every(Number.isFinite) && Array.isArray(plan.costs) && plan.weekly > 0) return { ...s, step: Number.isFinite(s.step) ? s.step : 0 };
   } catch { /* nothing saved, or storage is blocked */ }
   return blank();
 }

@@ -10,6 +10,7 @@ import { Bar, Chips, MoneyBox, Slider, weekName } from './controls';
 import { onPaper } from './money';
 
 const SKIES = ['#ff9f7c', '#ffb8cc', '#93d6ff', '#ffe07a', '#c9bcff', '#ffb765'];
+const NAMES = ['Money now', 'Spending', 'Weeks left', 'Money coming in', 'School fees', 'Big costs'];
 const IDEAS = ['Textbooks', 'Rent', 'Laptop repair', 'Travel home', 'Dues'];
 
 interface Props {
@@ -26,7 +27,7 @@ export function Questions({ saved, at, setAt, setSaved, onLeave, onDone }: Props
   const { code, details: d } = saved, { plan, fees } = d;
   const money = useMoney(), symbol = symbolOf(code);
   const title = useRef<HTMLHeadingElement>(null);
-  const change = (part: Partial<Details>) => setSaved({ code, mine: true, details: { ...d, ...part } });
+  const change = (part: Partial<Details>) => setSaved({ ...saved, mine: true, details: { ...d, ...part } });
   const set = (part: Partial<Details['plan']>) => change({ plan: { ...plan, ...part } });
   const p = onPaper(d);
 
@@ -102,11 +103,13 @@ export function Questions({ saved, at, setAt, setSaved, onLeave, onDone }: Props
       ok: true,
     },
   ];
+  // Any question already seen can be opened again. The example has answers for all of them.
+  const reach = !plan.weekly ? Math.max(at, 1) : Math.min(NAMES.length - 1, Math.max(at, saved.mine ? saved.step ?? 0 : NAMES.length - 1));
   const now = steps[at]!, last = at === steps.length - 1;
 
   return (
     <main className="step">
-      <Bar at={at + 1} of={steps.length} onBack={() => (at ? setAt(at - 1) : onLeave())} />
+      <Bar steps={NAMES} at={at} reach={reach} onStep={setAt} onBack={() => (at ? setAt(at - 1) : onLeave())} />
       <form key={at} className="step-body" noValidate onSubmit={(e) => {
         e.preventDefault();
         if (!now.ok) return;

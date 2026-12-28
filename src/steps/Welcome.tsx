@@ -16,13 +16,17 @@ interface Props {
   following: boolean;
   onFollow: () => void;
   mine: boolean;
+  /** All the questions are answered, so there is a result to go back to. */
+  finished: boolean;
+  onResults: () => void;
+  onEdit: () => void;
   onStart: () => void;
   onContinue: () => void;
   onExample: () => void;
 }
 const VIEW: View = { sky: '#ffcb45', level: 0.24, sun: 0.5, mood: 'happy' };
 
-export function Welcome({ sailor, onSailor, code, onCurrency, following, onFollow, mine, onStart, onContinue, onExample }: Props) {
+export function Welcome({ sailor, onSailor, code, onCurrency, following, onFollow, finished, onResults, onEdit, mine, onStart, onContinue, onExample }: Props) {
   // On a phone the words need more room, so the sea starts lower.
   const view = useMemo(() => ({ ...VIEW, level: innerHeight < 500 ? 0.07 : innerWidth < 700 ? 0.15 : VIEW.level }), []);
   useView(view);
@@ -61,7 +65,11 @@ export function Welcome({ sailor, onSailor, code, onCurrency, following, onFollo
         </fieldset>
         <div className="actions">
           {following
-            ? <><button className="primary" onClick={onFollow}>Open my plan</button><button className="light" onClick={mine ? onContinue : onStart}>{mine ? 'Edit my numbers' : 'Start my semester'}</button></>
+            ? <><button className="primary" onClick={onFollow}>Open my plan</button>
+                {finished ? <><button className="light" onClick={onResults}>See my results</button><button className="plain" onClick={onEdit}>Edit my numbers</button></>
+                  : mine ? <button className="light" onClick={onContinue}>Continue with my numbers</button> : <button className="light" onClick={onStart}>Start my semester</button>}</>
+            : finished
+            ? <><button className="primary" onClick={onResults}>See my results</button><button className="light" onClick={onEdit}>Edit my numbers</button><button className="plain" onClick={onStart}>Start over</button></>
             : mine
             ? <><button className="primary" onClick={onContinue}>Continue with my numbers</button><button className="light" onClick={onStart}>Start over</button></>
             : <><button className="primary" onClick={onStart}>Start my semester</button><button className="light" onClick={onExample}>Watch an example{code in SCALE ? '' : ' in US dollars'}</button></>}

@@ -17,6 +17,8 @@ interface Props {
   at: number;
   setAt: (n: number) => void;
   setDetails: (d: Partial<Details>) => void;
+  /** Back from the first page. */
+  onBack: () => void;
   onEdit: () => void;
   onReplay: () => void;
   /** Sail the same semester with the plan. Missing when motion is turned off. */
@@ -24,6 +26,7 @@ interface Props {
   onFollow: (plan: Result['plan'], steps: string[]) => void;
 }
 type Page = 'answer' | 'plan' | 'fees' | 'final';
+const NAMES: Record<Page, string> = { answer: 'Your answer', plan: 'Best plan', fees: 'Paying fees', final: 'Your plan' };
 
 const same = (a: Moves, b: Moves) => a.cut === b.cut && a.hours === b.hours && a.feeWay === b.feeWay;
 const hoursText = (h: number) => `${h} ${h === 1 ? 'hour' : 'hours'} a week`;
@@ -41,7 +44,7 @@ function useSteps(d: Details) {
 }
 
 /** The answer, then one decision at a time. The sea shows how safe you are. */
-export function Results({ saved, base, moves, setMoves, at, setAt, setDetails, onEdit, onReplay, onSailPlan, onFollow }: Props) {
+export function Results({ saved, base, moves, setMoves, at, setAt, setDetails, onBack, onEdit, onReplay, onSailPlan, onFollow }: Props) {
   const d = saved.details;
   const change = (part: Partial<Moves>) => setMoves({ ...moves, ...part });
   const changed = !same(moves, NO_MOVES) || moves.onTime;
@@ -74,9 +77,7 @@ export function Results({ saved, base, moves, setMoves, at, setAt, setDetails, o
 
   return (
     <main className="step results">
-      <Bar at={at + 1} of={pages.length} onBack={() => (at ? setAt(at - 1) : onEdit())}>
-        {page === 'answer' && <button className="plain" onClick={onReplay}>Play again</button>}
-      </Bar>
+      <Bar steps={pages.map((p) => NAMES[p])} at={at} reach={pages.length - 1} onStep={setAt} onBack={() => (at ? setAt(at - 1) : onBack())} />
       <div key={page} className="step-body">
         <h1 id="answer" ref={title} tabIndex={-1} className={page === 'answer' ? 'big-answer' : ''}>{heading}</h1>
         <div className="card">
@@ -91,7 +92,10 @@ export function Results({ saved, base, moves, setMoves, at, setAt, setDetails, o
           {page === 'fees' && <Fees saved={saved} moves={moves} onUse={change} setDetails={setDetails} />}
           {page === 'final' && <Final saved={saved} now={now} before={before} moves={moves} change={change} reset={() => setMoves(NO_MOVES)} setDetails={setDetails} />}
           {!last && <button className="primary" onClick={() => setAt(at + 1)}>{nextLabel}</button>}
-          {page === 'answer' && <Share className="plain" before={before} out={before} risk={base.risk} moves={NO_MOVES} />}
+          {page === 'answer' && <div className="links">
+            <Share className="plain" before={before} out={before} risk={base.risk} moves={NO_MOVES} />
+            <button className="plain" onClick={onReplay}>Play again</button>
+          </div>}
           {last && changed && onSailPlan && <button className="primary" onClick={onSailPlan}>Sail again with my plan</button>}
           {last && <button className={changed && onSailPlan ? 'second wide' : 'primary'} disabled={!fresh} onClick={() => onFollow(now.plan, steps({ ...moves, cut: 0 }))}>Follow this plan every week</button>}
           {last && <div className="links">

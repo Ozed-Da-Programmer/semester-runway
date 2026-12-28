@@ -38,9 +38,16 @@ select.on { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .track.on-card i { background: #dfe3ef; }
 .track.on-card i.done { background: #0a8f62; }
 .go-back { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #fff; flex: none; }
-.progress { display: flex; gap: 6px; flex: 1; max-width: 420px; }
-.progress i { flex: 1; height: 10px; border-radius: 5px; background: #ffffff8c; }
-.progress i.done { background: var(--ink); }
+/* Each bar is thin, but the space you can tap is as tall as a button. */
+.progress { display: flex; flex: 1; max-width: 440px; min-width: 0; }
+.progress button { flex: 1; min-width: 0; height: 44px; display: grid; align-items: center; padding: 0 3px; }
+.progress button:disabled { cursor: default; }
+.progress i { height: 10px; border-radius: 5px; background: #ffffff8c; transition: scale 0.15s; }
+.progress .open i { background: #ffffff8c; box-shadow: inset 0 0 0 2px var(--ink); }
+.progress .done i { background: var(--ink); }
+.progress .now i { background: var(--ink); height: 16px; border-radius: 8px; }
+.progress button:not(:disabled, .now):hover i { scale: 1 1.5; }
+.go-back:hover, .sound:not(.on):hover, .my-sailor:hover, .skip:hover { background: #fff3cf; }
 .bar { position: relative; z-index: 4; }
 .bar-end { position: relative; margin-left: auto; display: flex; align-items: center; gap: 10px; flex: none; }
 .sound { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #fff; flex: none; }
@@ -133,8 +140,8 @@ input[type='range']::-webkit-slider-thumb { appearance: none; width: 34px; heigh
 input[type='range']::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--pick); border: 4px solid var(--ink); }
 
 /* The voyage */
-.voyage { position: relative; min-height: 100dvh; padding: clamp(20px, 5vh, 56px) clamp(16px, 5vw, 72px); }
-.week { font-size: 22px; font-weight: 750; }
+.voyage { position: relative; min-height: 100dvh; padding: 0 clamp(16px, 5vw, 72px) 20px; }
+.week { font-size: 22px; font-weight: 750; white-space: nowrap; }
 .track { display: flex; gap: 4px; max-width: 480px; margin-bottom: 14px; }
 .track i { flex: 1; height: 10px; border-radius: 5px; background: #ffffffa6; transition: background-color 0.3s; }
 .track i.done { background: var(--ink); }
@@ -146,8 +153,7 @@ input[type='range']::-moz-range-thumb { width: 26px; height: 26px; border-radius
 .log li.ouch { background: var(--bad); color: #fff; }
 @keyframes pop { from { transform: scale(0.6); opacity: 0; } }
 .verdict { font-size: clamp(26px, 3.4vw, 42px); font-weight: 800; line-height: 1.1; margin-top: 14px; max-width: 15em; text-wrap: balance; animation: pop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.5) both; }
-.which { font-size: 16px; margin-bottom: 10px; max-width: calc(100% - 140px); }
-.voyage-end { position: absolute; z-index: 4; top: clamp(16px, 4vh, 40px); right: clamp(16px, 5vw, 72px); display: flex; gap: 10px; }
+.which { font-size: 16px; margin-bottom: 10px; }
 .skip { background: #fff; border-radius: 22px; min-height: 44px; padding: 8px 20px; font-weight: 750; }
 
 /* Results */
@@ -229,7 +235,8 @@ details .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin
 }
 @media (max-width: 699px) {
   .step { padding-bottom: 20px; }
-  .bar { height: 64px; }
+  .bar { height: 64px; gap: 8px; }
+  .progress button { padding: 0 2px; }
   .brand { line-height: 1.05; }
   .swatches > div { gap: 8px; }
   .swatches span { width: 40px; height: 40px; }
@@ -254,4 +261,10 @@ details .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin
 @media (min-width: 700px) { .balance { font-size: min(clamp(60px, 11vw, 150px), calc(92vw / var(--chars))); } }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation: none !important; transition: none !important; }
+}
+@media (max-width: 350px) {
+  .go-back, .sound { width: 40px; height: 40px; }
+  .week { font-size: 18px; }
+  .skip { padding: 8px 14px; }
+  .bar-end { gap: 6px; }
 }

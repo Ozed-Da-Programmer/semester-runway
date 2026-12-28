@@ -107,7 +107,10 @@ test('any currency, numbers remembered, and start over clears them', async ({ pa
   await press(page, 'Next');
   await page.getByLabel('Weekly spending').fill('400');
   await page.reload();
+  // Carries on at the question we left, and can still jump back to the first.
   await press(page, 'Continue with my numbers');
+  await expect(page.getByLabel('Weekly spending')).toHaveValue('400');
+  await press(page, /^Step 1 of 6/);
   await expect(page.getByLabel('Money you have now')).toHaveValue('3,000');
   await press(page, 'Back');
   await press(page, 'Start over');
@@ -123,6 +126,8 @@ test('nothing in, and huge numbers, still give an answer', async ({ page }) => {
   await press(page, 'Skip');
   await expect(answer(page)).toContainText('100 of 100');
   await press(page, 'Back');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Anything else big coming up?');
+  await press(page, /^Step 1 of 6/);
   await page.getByLabel('Money you have now').fill('999999999999999');
   await expect(page.getByLabel('Money you have now')).toHaveValue('999,999,999,999');
   await shot(page, 'v12-huge');

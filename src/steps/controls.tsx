@@ -1,5 +1,6 @@
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { SoundButton } from '../scene/SoundButton';
+import { HomeButton } from './HomeButton';
 
 interface MoneyProps {
   symbol: string;
@@ -105,21 +106,34 @@ export function Slider({ label, value, min = 0, max, step = 1, text, disabled, o
 
 export const weekName = (w: number) => (w === 1 ? 'This week' : `Week ${w}`);
 
-/** The frame every step shares: where you are, a way back, and one thing to do next. */
-export function Bar({ at, of, onBack, children }: { at?: number; of?: number; onBack?: () => void; children?: ReactNode }) {
+interface BarProps {
+  onBack?: () => void;
+  /** Names of the steps, the one we are on, and the furthest one that can be opened. All count from 0. */
+  steps?: readonly string[];
+  at?: number;
+  reach?: number;
+  onStep?: (n: number) => void;
+}
+
+/** The top of every screen: back, home, the steps so far, and sound. */
+export function Bar({ onBack, steps, at = 0, reach = at, onStep }: BarProps) {
   return (
     <header className="bar">
-      {onBack ? (
-        <button type="button" className="go-back" onClick={onBack} aria-label="Back">
+      {onBack && (
+        <button type="button" className="go-back" onClick={onBack} aria-label="Back" title="Back">
           <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M12.500 3.500 6 10l6.500 6.500" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </button>
-      ) : <p className="brand">Semester Runway</p>}
-      {at !== undefined && of !== undefined && (
-        <div className="progress" role="progressbar" aria-label="Steps" aria-valuemin={1} aria-valuemax={of} aria-valuenow={at} aria-valuetext={`Step ${at} of ${of}`}>
-          {Array.from({ length: of }, (_, i) => <i key={i} className={i < at ? 'done' : ''} />)}
-        </div>
       )}
-      <div className="bar-end">{children}<SoundButton /></div>
+      <HomeButton />
+      {steps && (
+        <nav className="progress" aria-label="Steps">
+          {steps.map((name, i) => (
+            <button key={name} type="button" title={name} aria-label={`Step ${i + 1} of ${steps.length}: ${name}`} aria-current={i === at ? 'step' : undefined}
+              className={i === at ? 'now' : i < at ? 'done' : i <= reach ? 'open' : ''} disabled={i > reach} onClick={() => { if (i !== at) onStep?.(i); }}><i /></button>
+          ))}
+        </nav>
+      )}
+      <div className="bar-end"><SoundButton /></div>
     </header>
   );
 }

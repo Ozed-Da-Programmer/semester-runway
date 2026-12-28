@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useMoney } from './format';
 import type { MoneyEvent, Plan, Story } from './model/model';
+import { HomeButton } from './steps/HomeButton';
 import { SoundButton } from './scene/SoundButton';
 import { useStage, type Weather } from './scene/Scene';
 
@@ -77,8 +78,12 @@ export function Voyage({ story, plan, which, owed = 0, onDone }: Props) {
   return (
     <main className="voyage">
       <h1 className="hidden">Sailing one possible semester</h1>
-      <div className="log">
+      <header className="bar">
+        <HomeButton />
         <p className="week">{week === 0 ? 'You set off' : `Week ${week} of ${plan.weeks}`}</p>
+        <div className="bar-end"><SoundButton /><button className="skip" onClick={onDone}>Skip</button></div>
+      </header>
+      <div className="log">
         <p className="which">{which}</p>
         <div className="track" aria-hidden="true">
           {Array.from({ length: plan.weeks }, (_, i) => <i key={i} className={i < week ? 'done' : dry ? 'missed' : ''} />)}
@@ -98,7 +103,6 @@ export function Voyage({ story, plan, which, owed = 0, onDone }: Props) {
           </ul>
         )}
       </div>
-      <div className="voyage-end"><SoundButton /><button className="skip" onClick={onDone}>Skip</button></div>
     </main>
   );
 }
